@@ -70,6 +70,21 @@ check_inputs <- function(x, taxonomy, subject_id, timepoint, group) {
 #' @param time_label Label for the time axis in the PCA legend. Defaults to
 #'   \code{"Time"}.
 #' @param element_id Optional HTML element ID.
+#' @details
+#' Samples that share a subject and timepoint are averaged. Timepoints are
+#' shown in the order they first appear in \code{timepoint}, so sort the
+#' samples by time (or make sure the earliest timepoint comes first) before
+#' calling \code{phylotime()}.
+#'
+#' Every subject should be sampled at every timepoint. Missing
+#' subject-timepoint combinations are filled with zeros, so they appear as
+#' drops to zero in the time series and as extra points in the PCA. Remove
+#' such subjects or timepoints beforehand.
+#'
+#' \code{x} is used as given. Because sequencing depth usually varies between
+#' samples, convert counts to relative abundances (e.g.,
+#' \code{x / rowSums(x)}) first so that abundances are comparable.
+#'
 #' @return An \code{htmlwidget} object.
 #' @examples
 #' \dontrun{

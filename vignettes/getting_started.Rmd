@@ -125,6 +125,21 @@ afterward.
 - `tree_width`, `tree_height` — Dimensions of the tree panel (default 350 × 200).
 - `time_label` — Label for the time axis (default `"Time"`).
 
+A few things to check before calling `phylotime()`:
+
+- **Normalize counts.** `x` is used as given. Because sequencing depth varies
+  between samples, convert counts to relative abundances (e.g.,
+  `x / rowSums(x)`) so that abundances are comparable.
+- **Sample every subject at every timepoint.** Samples that share a subject
+  and timepoint are averaged, but missing subject-timepoint combinations are
+  filled with zeros. They appear as drops to zero in the time series and as
+  extra points in the PCA, so remove such subjects or timepoints first.
+- **Order the timepoints.** Timepoints are shown in the order they first
+  appear in `timepoint`, so sort the samples by time first.
+- **Filter rare taxa for large datasets.** With thousands of taxa the tree is
+  too crowded to select individual branches. The antibiotic vignette shows
+  how to keep only the more abundant taxa.
+
 ```{r session-info}
 sessionInfo()
 ```

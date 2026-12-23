@@ -1,0 +1,14 @@
+# R
+.Rproj.user/
+.Rhistory
+.RData
+*.Rproj
+
+# Vignette previews and build output
+vignettes/*.html
+vignettes/*_files/
+inst/doc
+README.html
+
+# macOS
+.DS_Store
