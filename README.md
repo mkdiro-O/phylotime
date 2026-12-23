@@ -27,7 +27,7 @@ diet (green) with mice on a normal diet (blue).</figcaption>
 You can install phylotime from GitHub using:
 
 ``` r
-remotes::install_github("mkdiro-O/phylotime-r")
+remotes::install_github("mkdiro-O/phylotime")
 ```
 
 To also install the packages used by the vignettes and build them
@@ -35,7 +35,7 @@ locally:
 
 ``` r
 remotes::install_github(
-    "mkdiro-O/phylotime-r",
+    "mkdiro-O/phylotime",
     dependencies = TRUE,
     build_vignettes = TRUE
 )

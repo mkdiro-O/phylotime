@@ -1,0 +1,25 @@
+url: https://mkdiro-o.github.io/phylotime/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+- title: Getting started
+  navbar: ~
+  contents:
+  - getting_started
+- title: Case studies
+  navbar: Case studies
+  contents:
+  - hfhs
+  - abt
+
+reference:
+- title: Visualization
+  contents:
+  - phylotime

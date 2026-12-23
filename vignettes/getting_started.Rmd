@@ -32,7 +32,7 @@ comparison.
 You can install the development version of phylotime from GitHub:
 
 ```{r installation, eval = FALSE}
-remotes::install_github("mkdiro-o/phylotime-r")
+remotes::install_github("mkdiro-O/phylotime")
 ```
 
 # Quick Start

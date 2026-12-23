@@ -27,14 +27,14 @@ compare mice on a high-fat high-sugar diet (green) with mice on a normal diet
 You can install phylotime from GitHub using:
 
 ```{r, github_installation, eval = FALSE}
-remotes::install_github("mkdiro-O/phylotime-r")
+remotes::install_github("mkdiro-O/phylotime")
 ```
 
 To also install the packages used by the vignettes and build them locally:
 
 ```{r, vignette_installation, eval = FALSE}
 remotes::install_github(
-    "mkdiro-O/phylotime-r",
+    "mkdiro-O/phylotime",
     dependencies = TRUE,
     build_vignettes = TRUE
 )
