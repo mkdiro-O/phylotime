@@ -75,9 +75,11 @@ phylotime(x, taxonomy,
 
 Hover over a tree node and press Space to lock it and plot its abundance
 over time; press Space again to unlock it. Click a node to collapse or
-expand its subtree, press Escape to freeze the hover highlight, and use
-the search box to find a taxon by name. Drag rectangles on the PCA to
-select subjects, and use the × button or *Clear brushes* to remove them.
+expand its subtree, and press Escape to freeze the hover highlight. To
+find a taxon by name, start typing in the search box and pick one of the
+suggested names; the matching branch is highlighted in the tree. Drag
+rectangles on the PCA to select subjects, and use the × button or *Clear
+brushes* to remove them.
 
 The `color` argument chooses how the panels are linked:
 

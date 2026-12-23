@@ -58,8 +58,9 @@ phylotime(x, taxonomy,
 - **Tree.** Hovering over a node shows its name. Press **Space** to lock
   the hovered node and plot its abundance in the time series; press
   Space again to unlock it. Click a node to collapse or expand its
-  subtree, press **Esc** to freeze the hover highlight, and use the
-  search box to find a taxon by name.
+  subtree, and press **Esc** to freeze the hover highlight. To find a
+  taxon by name, start typing in the search box and pick one of the
+  suggested names; the matching branch is highlighted in the tree.
 - **PCA.** Drag a rectangle to select subjects; the time series then
   shows only those subjects. Drawing another rectangle adds to the
   selection, existing rectangles can be moved or resized, the × button
