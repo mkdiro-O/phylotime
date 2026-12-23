@@ -14,8 +14,8 @@ phylotime(
   palette = NULL,
   width = NULL,
   height = NULL,
-  tree_width = 500,
-  tree_height = 300,
+  tree_width = 350,
+  tree_height = 200,
   time_label = "Time",
   element_id = NULL
 )
@@ -57,9 +57,9 @@ colors timesearcher lines to match.
 
 \item{height}{Widget height in pixels. \code{NULL} for auto-sizing.}
 
-\item{tree_width}{Width of the tree panel in pixels. Defaults to 500.}
+\item{tree_width}{Width of the tree panel in pixels. Defaults to 350.}
 
-\item{tree_height}{Height of the tree panel in pixels. Defaults to 300.}
+\item{tree_height}{Height of the tree panel in pixels. Defaults to 200.}
 
 \item{time_label}{Label for the time axis in the PCA legend. Defaults to
 \code{"Time"}.}

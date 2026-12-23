@@ -19,11 +19,12 @@ knitr::opts_chunk$set(
 # Overview
 
 Antibiotic treatment can dramatically reshape the gut microbiome, and the
-degree of recovery after treatment cessation is a key clinical question. This
-dataset, stored as a phyloseq object, tracks the gut microbiome of three
-subjects through seven phases: before antibiotics, during two courses of
-ciprofloxacin (Cp), and during the recovery windows in between and after
-treatment.
+degree of recovery after treatment cessation is a key clinical question.
+Dethlefsen and Relman (2011) followed the gut microbiome of three subjects
+(D, E, and F) over ten months spanning two courses of ciprofloxacin (Cp).
+This dataset, stored as a phyloseq object, groups their samples into seven
+phases: before antibiotics, during each course, the period right after each
+course (WPC), the interim between courses, and after treatment.
 
 We use phylotime to visualize how microbial composition changes across
 treatment phases and to identify taxa that are depleted during antibiotic
@@ -55,8 +56,10 @@ tax <- as.data.frame(tax_table(abt))
 
 # Data Preparation
 
-The treatment phases serve as ordered timepoints. For each subject-phase
-combination, we average multiple samples to produce a single abundance profile.
+The treatment phases serve as ordered timepoints. Sequencing depth ranges from
+about 6,000 to 42,000 reads per sample, so we first convert each sample to
+relative abundances. Then, for each subject-phase combination, we average the
+samples to produce a single abundance profile.
 
 ```{r prepare}
 phases <- c("Pre Cp", "1st Cp", "1st WPC", "Interim",
@@ -64,6 +67,9 @@ phases <- c("Pre Cp", "1st Cp", "1st WPC", "Interim",
 
 subjects  <- sort(unique(sd$ind))
 otu_names <- taxa_names(abt)
+
+# Relative abundances: divide each sample (column) by its total count
+rel <- sweep(otu, 2, colSums(otu), "/")
 
 # Build flat matrix: one row per subject-phase pair
 rows_list <- list()
@@ -75,9 +81,9 @@ for (sid in subjects) {
         samps <- sd$sample_id[sd$ind == sid & sd$condition == ph]
         if (length(samps) == 0) next
         vals <- if (length(samps) == 1) {
-            as.numeric(otu[otu_names, samps])
+            as.numeric(rel[otu_names, samps])
         } else {
-            rowMeans(otu[otu_names, samps, drop = FALSE])
+            rowMeans(rel[otu_names, samps, drop = FALSE])
         }
         rows_list[[length(rows_list) + 1]] <- vals
         subj_vec <- c(subj_vec, sid)
@@ -106,26 +112,83 @@ for (rc in colnames(tax_mat)) {
 }
 ```
 
+# Filtering Rare OTUs
+
+Because the full dataset has 2,582 OTUs, most of them very rare, the tree is
+too crowded to select individual branches. We keep only the OTUs whose mean
+relative abundance across subject-phase profiles is above 0.05%. This retains
+about 90% of reads while making the tree readable. Because we filter after
+converting to relative abundances, the values of the kept OTUs are unchanged;
+the rare OTUs are simply left out.
+
+```{r filter}
+keep    <- colMeans(x) > 5e-4
+x_sub   <- x[, keep]
+tax_sub <- tax_mat[colnames(x_sub), ]
+
+c(otus_kept = ncol(x_sub), share_of_reads = mean(rowSums(x_sub)))
+```
+
 # Visualization
 
 Since all three subjects received the same treatment, we omit the `group`
 argument. The time axis shows the seven treatment phases in order.
 
+With only three subjects, the challenge is not choosing subjects but telling
+the phases apart. We set `color = "timepoint"`, which colors the dots in the
+time series by phase using the same colors as the PCA, so a point in one panel
+can be matched to its phase in the other.
+
 ```{r visualize}
-phylotime(x, tax_mat,
+phylotime(x_sub, tax_sub,
     subject_id = subj_vec,
     timepoint  = time_vec,
-    time_label = "Phase"
+    time_label = "Phase",
+    color      = "timepoint"
 )
 ```
 
 ## Interpretation
 
-The PCA panel shows how each subject's microbiome shifts during antibiotic
-treatment and partially returns toward its pre-treatment state. Hovering over
-tree nodes reveals which taxa are most sensitive to ciprofloxacin — for
-example, many Bacteroidetes members drop sharply during treatment phases and
-recover during wash-out periods.
+The PCA panel separates the three subjects almost completely: each person's
+samples, across all seven phases, are more similar to each other than to any
+other subject's. This matches the individualized responses described by
+Dethlefsen and Relman (2011). Within each subject's cluster, the phase colors
+trace that person's path through treatment and recovery. Brushing one cluster
+restricts the time series to that subject.
+
+Locking tree nodes (hover and press Space) shows which taxa respond to
+ciprofloxacin. Rikenellaceae, a Bacteroidetes family, falls from about 5% of
+reads before treatment to under 0.5% during and after the first course,
+recovers only partly in the interim, and drops again with the second course.
+
+```{r abt-rikenellaceae, echo = FALSE, fig.align = "center", out.width = "100%"}
+knitr::include_graphics("Figures/abt_rikenellaceae.png")
+```
+
+phylotime view of the antibiotic data with the Rikenellaceae node locked. The
+PCA (bottom left) shows one cluster per subject, with points colored by phase.
+In the time series (right), Rikenellaceae collapses during the first
+ciprofloxacin course, partly recovers in the interim, and drops again with the
+second course.*
+
+Not all Bacteroidetes decline: *Bacteroides* (the
+`Bacteroidaceae_Bacteroides` node) rises from about 40% to over 55% of reads
+after each course, so the phylum as a whole increases. Clostridiales dip in the
+period right after each course (WPC) and largely recover.
+
+```{r abt-bacteroides, echo = FALSE, fig.align = "center", out.width = "100%"}
+knitr::include_graphics("Figures/abt_bacteroides.png")
+```
+
+The same view with the Bacteroidaceae\_Bacteroides node locked. Bacteroides
+rises in all three subjects after each ciprofloxacin course (1st WPC and 2nd
+WPC) and falls back in between.*
+
+Diversity follows the same pattern. The number of OTUs detected per sample is
+lowest in the WPC phases, and in all three subjects it is still lower after
+treatment than before it, consistent with the incomplete recovery reported in
+the original study.
 
 # Session Info
 

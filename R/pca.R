@@ -44,7 +44,9 @@ build_pca_data <- function(subjects, time_labels, subject_groups, pca_result) {
     )
 
     list(
-        var_explained = c(PC1 = pca_result$var_pct[1], PC2 = pca_result$var_pct[2]),
+        var_explained = list(
+            PC1 = pca_result$var_pct[1], PC2 = pca_result$var_pct[2]
+        ),
         points = points
     )
 }

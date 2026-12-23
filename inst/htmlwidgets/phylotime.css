@@ -30,17 +30,15 @@
   grid-row: 1 / -1;
 }
 
-/* Stack vertically when the container is narrow */
-@media (max-width: 900px) {
-  .phylotime-grid {
-    grid-template-columns: 1fr;
-  }
-  .phylotime-grid-tree,
-  .phylotime-grid-pca,
-  .phylotime-grid-ts {
-    grid-column: 1;
-    grid-row: auto;
-  }
+/* Stack vertically when the widget is too narrow (set from phylotime.js) */
+.phylotime-grid.phylotime-stacked {
+  grid-template-columns: 1fr;
+}
+.phylotime-stacked .phylotime-grid-tree,
+.phylotime-stacked .phylotime-grid-pca,
+.phylotime-stacked .phylotime-grid-ts {
+  grid-column: 1;
+  grid-row: auto;
 }
 
 /* ── Tree ── */

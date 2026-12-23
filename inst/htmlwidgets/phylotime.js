@@ -5,6 +5,8 @@ HTMLWidgets.widget({
   type: "output",
 
   factory: function(el, width, height) {
+    var applyLayout = function() {};
+
     return {
       renderValue: function(x) {
         el.innerHTML = "";
@@ -55,17 +57,14 @@ HTMLWidgets.widget({
 
         var pcaClearBtn = document.createElement("button");
         pcaClearBtn.textContent = "Clear brushes";
-        pcaClearBtn.id = "pca-clear-btn";
         pcaClearBtn.className = "phylotime-btn";
         pcaCell.appendChild(pcaClearBtn);
 
         var pcaContainer = document.createElement("div");
-        pcaContainer.id = "pca-container";
         pcaContainer.className = "phylotime-panel";
         pcaCell.appendChild(pcaContainer);
 
         var pcaSelected = document.createElement("div");
-        pcaSelected.id = "pca-selected";
         pcaSelected.className = "phylotime-pca-info";
         pcaSelected.textContent = "(No samples selected)";
         pcaCell.appendChild(pcaSelected);
@@ -94,6 +93,7 @@ HTMLWidgets.widget({
           container: tsContainer,
           allSubjects: allSubjects,
           days: timeLabels,
+          timeLabel: opts.time_label || "Time",
           colorMode: colorMode
         });
 
@@ -204,10 +204,16 @@ HTMLWidgets.widget({
           title: pcaTitle,
           timeLabel: opts.time_label || "Time",
           colorMode: colorMode,
+          outputEl: pcaSelected,
+          clearButton: pcaClearBtn,
           onSubjectsChange: function(subjects, colorMap) {
-            selectedSubjects = subjects;
-            subjectColorMap = colorMap || null;
-            pcaBrushed = true;
+            // An empty selection (brushes cleared or deleted) means no filter:
+            // show every subject again, or in scatter brush / tree mode go
+            // back to waiting for a brush.
+            var empty = subjects.length === 0;
+            selectedSubjects = empty ? allSubjects.slice() : subjects;
+            subjectColorMap = empty ? null : (colorMap || null);
+            pcaBrushed = !empty;
             if (isTreeMode) {
               var lockedNodes = treeCtrl.get_locked_nodes ? treeCtrl.get_locked_nodes() : [];
               updateTSMulti(lockedNodes);
@@ -216,9 +222,30 @@ HTMLWidgets.widget({
             }
           }
         });
+
+        // ─── Layout ───
+        // Let the widget grow to fit its panels; the fixed height from R is
+        // only an estimate and the PCA info box grows as samples are brushed.
+        el.style.height = "auto";
+
+        // Stack the panels in one column when the widget is too narrow for
+        // the timesearcher to sit beside the tree and PCA.
+        applyLayout = function() {
+          grid.classList.remove("phylotime-stacked");
+          var leftW = Math.max(treeCell.scrollWidth, pcaCell.scrollWidth);
+          // Timesearcher SVG is 750px wide (+ border) but is only drawn once
+          // a node is selected, so it can't be measured here.
+          var tsW = 752;
+          var gap = 16;
+          grid.classList.toggle("phylotime-stacked",
+                                el.clientWidth < leftW + gap + tsW);
+        };
+        applyLayout();
       },
 
-      resize: function(width, height) {}
+      resize: function(width, height) {
+        applyLayout();
+      }
     };
   }
 });

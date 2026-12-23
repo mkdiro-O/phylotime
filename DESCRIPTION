@@ -22,7 +22,7 @@ Imports:
     stats
 VignetteBuilder: knitr
 Suggests:
-    alto,
+    ape,
     BiocStyle,
     dplyr,
     knitr,
