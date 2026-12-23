@@ -3,9 +3,10 @@ Title: Interactive Longitudinal Microbiome Visualization
 Version: 0.0.1
 Authors@R:
     c(
-        person("Kris", "Sankaran", , "ksankaran@wisc.edu", role = c("aut", "cre", "fnd"),
-               comment = c(ORCID = "0000-0002-9415-1971")),
-        person("Megan", "Kuo", , "", role = c("aut"))
+        person("Kris", "Sankaran", , "ksankaran@wisc.edu", role = c("aut", "cre", "fnd"), comment = c(ORCID = "0000-0002-9415-1971")),
+        person("Megan", "Kuo", , "", role = c("aut")),
+        person("Saritha", "Kodikara", , "", role = c("aut")),
+        person("Jiadong", "Mao", , "chiatungmao@gmail.com", role = c("aut"), comment = c(ORCID = "0000-0002-3818-1981"))
     )
 Description: Interactive visualization of longitudinal microbiome data combining
     a phylobar tree, PCA scatter plot, and timesearcher line plot. Users lock
