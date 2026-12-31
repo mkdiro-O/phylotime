@@ -105,7 +105,9 @@ rownames(tax_clean) <- taxa$X1
 
 # Visualization
 
-We can now create the phylotime visualization. The tree shows the taxonomic
+`phylotime()` needs numeric sampling times, so we convert the day labels with
+`time_from_labels()`. The time axis is proportional to time, so days 1, 4, and
+7 are spaced three days apart. We can now create the visualization. The tree shows the taxonomic
 hierarchy, the PCA scatter plot separates samples by diet group, and the time
 series tracks relative abundance from day 0 to day 7. Setting
 `color = "scatter brush"` lets us compare groups of mice selected on the PCA.
@@ -113,7 +115,7 @@ series tracks relative abundance from day 0 to day 7. Setting
 ```{r visualize}
 phylotime(x, tax_clean,
     subject_id = subject_id,
-    timepoint  = timepoint,
+    timepoint  = time_from_labels(timepoint),
     group      = group,
     time_label = "Day",
     color = "scatter brush"

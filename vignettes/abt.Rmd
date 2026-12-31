@@ -26,16 +26,15 @@ This dataset, stored as a phyloseq object, groups their samples into seven
 phases: before antibiotics, during each course, the period right after each
 course (WPC), the interim between courses, and after treatment.
 
-We use phylotime to visualize how microbial composition changes across
-treatment phases and to identify taxa that are depleted during antibiotic
-exposure and those that recover afterward.
+We use phylotime to follow each subject's samples through treatment and to
+identify taxa that are depleted during antibiotic exposure and those that
+recover afterward.
 
 # Setup
 
 ```{r setup}
 library(phylotime)
 library(phyloseq)
-library(dplyr)
 library(stringr)
 ```
 
@@ -56,43 +55,30 @@ tax <- as.data.frame(tax_table(abt))
 
 # Data Preparation
 
-The treatment phases serve as ordered timepoints. Sequencing depth ranges from
-about 6,000 to 42,000 reads per sample, so we first convert each sample to
-relative abundances. Then, for each subject-phase combination, we average the
-samples to produce a single abundance profile.
+Each sample is plotted on its own; nothing is averaged within a phase. The
+`time` column counts each subject's samples in order (1, 2, 3, ...). It is not
+a date: the study lasted about ten months with samples unevenly spread, and the
+subjects have different numbers of samples (D 56, E 52, F 54). We therefore
+label the axis "Sample number".
+
+Sequencing depth ranges from about 6,000 to 42,000 reads per sample, so we
+first convert each sample to relative abundances.
 
 ```{r prepare}
-phases <- c("Pre Cp", "1st Cp", "1st WPC", "Interim",
-            "2nd Cp", "2nd WPC", "Post Cp")
-
-subjects  <- sort(unique(sd$ind))
-otu_names <- taxa_names(abt)
-
 # Relative abundances: divide each sample (column) by its total count
 rel <- sweep(otu, 2, colSums(otu), "/")
+x <- t(rel[taxa_names(abt), sd$sample_id])
+```
 
-# Build flat matrix: one row per subject-phase pair
-rows_list <- list()
-subj_vec  <- c()
-time_vec  <- c()
+Because the counter is per subject, the same sample number can fall in a
+different treatment phase for different subjects. These are the sample numbers
+in each phase.
 
-for (sid in subjects) {
-    for (ph in phases) {
-        samps <- sd$sample_id[sd$ind == sid & sd$condition == ph]
-        if (length(samps) == 0) next
-        vals <- if (length(samps) == 1) {
-            as.numeric(rel[otu_names, samps])
-        } else {
-            rowMeans(rel[otu_names, samps, drop = FALSE])
-        }
-        rows_list[[length(rows_list) + 1]] <- vals
-        subj_vec <- c(subj_vec, sid)
-        time_vec <- c(time_vec, ph)
-    }
-}
-
-x <- do.call(rbind, rows_list)
-colnames(x) <- otu_names
+```{r phases}
+knitr::kable(tapply(
+    sd$time, list(sd$condition, sd$ind),
+    function(t) paste(range(t), collapse = "-")
+))
 ```
 
 # Taxonomy Cleaning
@@ -116,7 +102,7 @@ for (rc in colnames(tax_mat)) {
 
 Because the full dataset has 2,582 OTUs, most of them very rare, the tree is
 too crowded to select individual branches. We keep only the OTUs whose mean
-relative abundance across subject-phase profiles is above 0.05%. This retains
+relative abundance across samples is above 0.05%. This retains
 about 90% of reads while making the tree readable. Because we filter after
 converting to relative abundances, the values of the kept OTUs are unchanged;
 the rare OTUs are simply left out.
@@ -132,63 +118,60 @@ c(otus_kept = ncol(x_sub), share_of_reads = mean(rowSums(x_sub)))
 # Visualization
 
 Since all three subjects received the same treatment, we omit the `group`
-argument. The time axis shows the seven treatment phases in order.
-
-With only three subjects, the challenge is not choosing subjects but telling
-the phases apart. We set `color = "timepoint"`, which colors the dots in the
-time series by phase using the same colors as the PCA, so a point in one panel
-can be matched to its phase in the other.
+argument. We set `color = "timepoint"`, which colors the dots in the time
+series by sample number using the same scale as the PCA.
 
 ```{r visualize}
 phylotime(x_sub, tax_sub,
-    subject_id = subj_vec,
-    timepoint  = time_vec,
-    time_label = "Phase",
+    subject_id = as.character(sd$ind),
+    timepoint  = sd$time,
+    time_label = "Sample number",
     color      = "timepoint"
 )
 ```
 
 ## Interpretation
 
-The PCA panel separates the three subjects almost completely: each person's
-samples, across all seven phases, are more similar to each other than to any
-other subject's. This matches the individualized responses described by
-Dethlefsen and Relman (2011). Within each subject's cluster, the phase colors
-trace that person's path through treatment and recovery. Brushing one cluster
-restricts the time series to that subject.
+The PCA panel separates the three subjects: each person's samples are generally
+more similar to each other than to any other subject's. This matches the
+individualized responses described by Dethlefsen and Relman (2011). Brushing
+one cluster restricts the time series to that subject.
 
 Locking tree nodes (hover and press Space) shows which taxa respond to
-ciprofloxacin. Rikenellaceae, a Bacteroidetes family, falls from about 5% of
-reads before treatment to under 0.5% during and after the first course,
-recovers only partly in the interim, and drops again with the second course.
+ciprofloxacin. The percentages below are averages over each subject's samples
+in a phase. Rikenellaceae, a Bacteroidetes family, falls during the first
+course in all three subjects, from 10% of reads to 0.3% in D, 1.4% to 0.3% in
+E, and 2.0% to 0.4% in F. It comes back in the interim, fully in E and only
+partly in D and F. The second course has a weaker and less consistent effect:
+D loses it again, while E and F drop by less.
 
 ```{r abt-rikenellaceae, echo = FALSE, fig.align = "center", out.width = "100%"}
 knitr::include_graphics("Figures/abt_rikenellaceae.png")
 ```
 
-phylotime view of the antibiotic data with the Rikenellaceae node locked. The
-PCA (bottom left) shows one cluster per subject, with points colored by phase.
-In the time series (right), Rikenellaceae collapses during the first
-ciprofloxacin course, partly recovers in the interim, and drops again with the
-second course.*
+*phylotime view of the antibiotic data with the Rikenellaceae node locked. The
+PCA (bottom left) shows the samples colored by sample number. In the time
+series (right), Rikenellaceae collapses around samples 12 to 23, the first
+course and the days after it.*
 
 Not all Bacteroidetes decline: *Bacteroides* (the
-`Bacteroidaceae_Bacteroides` node) rises from about 40% to over 55% of reads
-after each course, so the phylum as a whole increases. Clostridiales dip in the
-period right after each course (WPC) and largely recover.
+`Bacteroidaceae_Bacteroides` node) is higher in the period right after each
+course (WPC) than before treatment in all three subjects (54-60% of reads after
+the first course, against 30-46% before), and falls back in the interim.
+Clostridiales dip after the first course in E and F but not in D, and in F they
+have not returned to their starting level by the end of the study.
 
 ```{r abt-bacteroides, echo = FALSE, fig.align = "center", out.width = "100%"}
 knitr::include_graphics("Figures/abt_bacteroides.png")
 ```
 
-The same view with the Bacteroidaceae\_Bacteroides node locked. Bacteroides
-rises in all three subjects after each ciprofloxacin course (1st WPC and 2nd
-WPC) and falls back in between.*
+*The same view with the Bacteroidaceae\_Bacteroides node locked. Bacteroides
+rises and falls with the two courses.*
 
-Diversity follows the same pattern. The number of OTUs detected per sample is
-lowest in the WPC phases, and in all three subjects it is still lower after
-treatment than before it, consistent with the incomplete recovery reported in
-the original study.
+Diversity is also affected. The average number of OTUs detected per sample is
+at its lowest after one of the two courses (the second in D and E, the first in
+F), and in all three subjects it is still lower after treatment than before it,
+consistent with the incomplete recovery reported in the original study.
 
 # Session Info
 

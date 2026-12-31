@@ -11,8 +11,10 @@ whose abundance changes over time or differs between groups.
 
 The main function, `phylotime()`, takes a samples × taxa abundance
 matrix, a taxonomy table (or a `phylo` tree), and vectors identifying
-the subject and timepoint of each sample, with an optional group label.
-The tree is drawn with [phylobar](https://github.com/mkdiro-O/phylobar).
+the subject and sampling time of each sample, with an optional group
+label. Times are numeric, and subjects may be sampled at different
+times; `time_from_labels()` converts labels such as `"Day4"`. The tree
+is drawn with [phylobar](https://github.com/mkdiro-O/phylobar).
 
 <figure>
 <img src="vignettes/Figures/hfhs_bacteroidetes.png"
@@ -64,7 +66,7 @@ taxonomy <- matrix(
 
 phylotime(x, taxonomy,
     subject_id = rep(c("S1", "S2", "S3"), 2),
-    timepoint  = rep(c("T1", "T2"), each = 3),
+    timepoint  = time_from_labels(rep(c("T1", "T2"), each = 3)),
     group      = rep(c("A", "B", "A"), 2)
 )
 ```
@@ -79,10 +81,10 @@ brushes* to remove them.
 
 The `color` argument chooses how the panels are linked:
 
-- `NULL` (default): PCA points are colored by timepoint and the time
-  series lines are gray.
+- `NULL` (default): PCA points are colored by time on a continuous scale
+  and the time series lines are gray.
 - `"timepoint"`: as the default, but time series dots are also colored
-  by timepoint.
+  by time.
 - `"scatter brush"`: each PCA rectangle gets its own color, and the
   selected subjects’ lines take that color.
 - `"tree"`: each Space press locks the hovered node in a new color, so
@@ -94,14 +96,12 @@ The `color` argument chooses how the panels are linked:
 - **HFHS**: a high-fat high-sugar diet study in mice (Susin et
   al. 2020), comparing diet groups with `color = "scatter brush"`.
 - **abt**: repeated antibiotic treatment of the human gut microbiome
-  (Dethlefsen and Relman 2011), following three subjects through seven
-  treatment phases with `color = "timepoint"`.
+  (Dethlefsen and Relman 2011), following about 50 samples from each of
+  three subjects with `color = "timepoint"`.
 
 ## Limitations
 
-- Each subject should be sampled at every timepoint. Missing
-  subject-timepoint combinations are filled with zeros, so they appear
-  as drops to zero in the time series and as extra points in the PCA.
-  Remove such subjects or timepoints before calling `phylotime()`.
+- Times must be numbers. Convert dates to numbers, such as days since
+  enrollment, before calling `phylotime()`.
 - The PCA and time series panels have fixed sizes; only the tree size
   can be set from R (`tree_width`, `tree_height`).

@@ -1,6 +1,6 @@
 Package: phylotime
 Title: Interactive Longitudinal Microbiome Visualization
-Version: 0.0.1
+Version: 0.1.0
 Authors@R:
     c(
         person("Kris", "Sankaran", , "ksankaran@wisc.edu", role = c("aut", "cre", "fnd"), comment = c(ORCID = "0000-0002-9415-1971")),
