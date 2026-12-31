@@ -22,11 +22,7 @@
 
 ## Review Focus
 
-- Times that differ only by floating error (`0.3`, `0.1 + 0.2`): two records with distinct `sample_id`s. (Task 3)
-- One record, or fewer than two varying taxa: a readable error, not a `prcomp` failure. (Task 3)
-- One subject, or one time for everyone: the widget still draws. (Tasks 4, 5)
-- `time_breaks` outside the data range or crowded together: outside ones are not drawn, labels do not overlap. (Task 4)
-- Large times such as `2024.5`: ticks show `2024.5`, not `2,024.5`. (Task 4)
+None added. Input checking stays minimal: the error that points text timepoints to the adapter, and errors where a bad label would otherwise become `NA` or a wrong number.
 
 ---
 
@@ -58,15 +54,13 @@ test_that("levels map labels by name or by position", {
 
 test_that("ambiguous or unknown labels are errors", {
     expect_error(time_from_labels(c("1st Cp", "1st WPC")), "levels")
-    expect_error(time_from_labels(c("Day1", "Week1")), "prefix")
-    expect_error(time_from_labels(c("Day1", "12")), "prefix")
     expect_error(time_from_labels(c("a", "z"), c("a")), "z")
     expect_error(time_from_labels(c("Day1", NA)), "NA")
 })
 ```
 
 - [ ] **Step 2: Run** `Rscript -e 'devtools::test(filter="time")'`. Expected: FAIL, function not found.
-- [ ] **Step 3: Implement.** With `levels = NULL`, each label must match `^([A-Za-z_. ]*?)(-?[0-9]+(\.[0-9]+)?)$` (`perl = TRUE`); group 1, trimmed of spaces, `_` and `.`, is the prefix and must be identical across labels. Export with roxygen docs.
+- [ ] **Step 3: Implement.** With `levels = NULL`, each label must match `^([A-Za-z_. ]*?)(-?[0-9]+(\.[0-9]+)?)$` (`perl = TRUE`); group 2 is the number. Export with roxygen docs.
 - [ ] **Step 4: Run** `Rscript -e 'devtools::document(); devtools::test()'`. Expected: all pass.
 - [ ] **Step 5: Commit** `feat: add time_from_labels() adapter`
 
@@ -138,26 +132,13 @@ test_that("tree values follow the PCA point order", {
     expect_length(w$x$tree_data$value, 7)
     expect_equal(as.vector(w$x$samples$time), w$x$pca_data$points$timepoint)
 })
-
-test_that("nearly equal times stay distinct", {
-    d <- random_inputs()
-    w <- phylotime(d$x, d$taxonomy, c("S1", "S1", "S2", "S2"),
-                   c(0.3, 0.1 + 0.2, 1, 2))
-    expect_false(anyDuplicated(w$x$pca_data$points$sample_id) > 0)
-})
-
-test_that("too little data is a readable error", {
-    d <- random_inputs()
-    expect_error(phylotime(d$x, d$taxonomy, rep("S1", 4), rep(1, 4)),
-                 "at least")
-})
 ```
 
-Also assert errors for `NA`/`Inf` timepoints and unnamed `time_breaks`. Change the expected payload fields from `time_labels` to `samples`, `time_range`, `time_breaks`.
+Change the expected payload fields from `time_labels` to `samples`, `time_range`, `time_breaks`.
 
 - [ ] **Step 2: Parity fixture.** Before changing source, save from the current code, for a complete aligned `random_inputs(4, 8, 3)`, the root tree `value` and `pca_data$points` to `tests/testthat/fixtures/aligned.rds`. Add a test that the new output, called with times `1:3`, has the same root values and the same PCA `x`/`y` up to sign, after ordering points by subject and time.
 - [ ] **Step 3: Run** `Rscript -e 'devtools::test()'`. Expected: the new tests FAIL.
-- [ ] **Step 4: Implement** the interfaces above. Coerce `subject_id` to character, group records by exact values (`match()` on unique subjects and times), make `sample_id` as `subject_time` passed through `make.unique()`. Require 2 records and 2 varying taxa. Update the `@details` and examples in the roxygen docs.
+- [ ] **Step 4: Implement** the interfaces above. Coerce `subject_id` to character, group records by exact values (`match()` on unique subjects and times), make `sample_id` as `subject_time`. Update the `@details` and examples in the roxygen docs.
 - [ ] **Step 5: Run** `Rscript -e 'devtools::document(); devtools::test()'`. Expected: all pass.
 - [ ] **Step 6: Commit** `feat!: keep one record per measured sample`
 
@@ -171,7 +152,7 @@ Also assert errors for `NA`/`Inf` timepoints and unnamed `time_breaks`. Change t
   - `find_closest(mx, my, pixSeries, threshold)` with `pixSeries = [{subject, pts: [[x, y]]}]` returns a subject or `null`.
   - `time_domain([lo, hi], pad = 0.03)`; `time_color([lo, hi])` returns `t => color` (viridis).
   - `format_time(t)` returns a string without thousands separators.
-  - `tick_values(range, breaks)` returns `[{value, label}]`; `thin_ticks(ticks, scale, minGap)` drops any tick closer than `minGap` px to the last kept one.
+  - `tick_values(range, breaks)` returns `[{value, label}]`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -188,12 +169,9 @@ assert.equal(find_closest(50, 2, px, 40), "b");   // on a's line, far from a's d
 assert.equal(find_closest(2, 2, px, 40), "a");
 assert.equal(find_closest(50, 90, px, 40), null);
 
-assert.deepEqual(time_domain([5, 5]), [4, 6]);
 assert.equal(format_time(2024.5), "2024.5");
-assert.deepEqual(tick_values([0, 10], { value: [0, 5, 99], label: ["x", "y", "z"] })
+assert.deepEqual(tick_values([0, 10], { value: [0, 5], label: ["x", "y"] })
   .map(d => d.label), ["x", "y"]);
-assert.deepEqual(thin_ticks([{ value: 0 }, { value: 1 }, { value: 20 }], v => v, 12)
-  .map(d => d.value), [0, 20]);
 ```
 
 - [ ] **Step 2: Run** `npm test`. Expected: FAIL, modules not found.
@@ -212,7 +190,7 @@ assert.deepEqual(thin_ticks([{ value: 0 }, { value: 1 }, { value: 20 }], v => v,
   - `create_abundance_timesearcher({..., samples, timeRange, timeBreaks})`, replacing `days`.
   - `init_pca(el, pcaData, {..., timeRange, timeBreaks})`.
 
-- [ ] **Step 1: Time series.** `scaleLinear` x over `time_domain(timeRange)`, ticks from `tick_values`/`thin_ticks`, `curveLinear`, series and hover from `series.js`. Color bar replaces the day list; the brush-group and tree-node legends stay. Hint text: "Hover a point to" / "see subject ID".
+- [ ] **Step 1: Time series.** `scaleLinear` x over `time_domain(timeRange)`, ticks from `tick_values`, `curveLinear`, series and hover from `series.js`. Color bar replaces the day list; the brush-group and tree-node legends stay. Hint text: "Hover a point to" / "see subject ID".
 - [ ] **Step 2: PCA.** Fill from `time_color`; shape by group only, circles otherwise; color bar above the group legend (bar height 110 px so both fit in 300 px). Hidden in `"scatter brush"` and `"tree"` modes, as now.
 - [ ] **Step 3: Widget.** Pass `x.samples`, `x.time_range`, `x.time_breaks` to both charts. Remove `build_color_scale` and `DEFAULT_PALETTE`.
 - [ ] **Step 4: Run** `npm test && npm run gbuild`. Expected: PASS and an updated bundle. `grep -rn "days" lib/` returns nothing.
@@ -223,7 +201,7 @@ assert.deepEqual(thin_ticks([{ value: 0 }, { value: 1 }, { value: 20 }], v => v,
 **Files:** Create `tests/browser/check.R`.
 
 - [ ] **Step 1:** No Chromium browser is installed. Get one outside the repo with `npx @puppeteer/browsers install chrome-headless-shell@stable --path <temp dir>` and set `CHROMOTE_CHROME`.
-- [ ] **Step 2:** Script: save widgets to a temp dir for the four `color` modes with unaligned data (include a single-visit subject and `time_breaks`), one with a single subject, one with a single time, and one HTML page holding a phylotime and a phylobar widget (install phylobar into a temp library if absent). Drive hover, Space and PCA drags through chromote; save screenshots.
+- [ ] **Step 2:** Script: save widgets to a temp dir for the four `color` modes with unaligned data (include a single-visit subject and `time_breaks`), and one HTML page holding a phylotime and a phylobar widget (install phylobar into a temp library if absent). Drive hover, Space and PCA drags through chromote; save screenshots.
 - [ ] **Step 3: Run** `Rscript tests/browser/check.R`. Expected: no console errors; dot count equals the number of selected records; each widget has its trees and SVGs. Read every screenshot for overlap and hover behavior.
 - [ ] **Step 4: Commit** `test: browser check for unaligned data`
 

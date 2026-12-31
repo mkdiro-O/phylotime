@@ -67,8 +67,6 @@ vector:
   (`"Day4"` -> 4, `"T-1"` -> -1, `"12"` -> 12). Anything else, such as
   `"1st Cp"`, is an error that lists the labels and asks for `levels`.
 - Labels absent from `levels` are an error.
-- With `levels = NULL`, mixed prefixes (`"Day1"`, `"Week1"`) are an error,
-  so different units are never merged. (Author's call.)
 
 ## Data model
 
