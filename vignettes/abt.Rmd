@@ -138,8 +138,10 @@ individualized responses described by Dethlefsen and Relman (2011). Brushing
 one cluster restricts the time series to that subject.
 
 Locking tree nodes (hover and press Space) shows which taxa respond to
-ciprofloxacin. The percentages below are averages over each subject's samples
-in a phase. Rikenellaceae, a Bacteroidetes family, falls during the first
+ciprofloxacin. The percentages below are the clade's share of reads, averaged
+over each subject's samples in a phase. The time series instead plots the
+average relative abundance per OTU within the clade, so its values are much
+smaller. Rikenellaceae, a Bacteroidetes family, falls during the first
 course in all three subjects, from 10% of reads to 0.3% in D, 1.4% to 0.3% in
 E, and 2.0% to 0.4% in F. It comes back in the interim, fully in E and only
 partly in D and F. The second course has a weaker and less consistent effect:
