@@ -1,4 +1,5 @@
 export(phylotime)
+export(time_from_labels)
 importFrom(htmlwidgets, createWidget)
 importFrom(htmlwidgets, sizingPolicy)
 importFrom(stats, prcomp)

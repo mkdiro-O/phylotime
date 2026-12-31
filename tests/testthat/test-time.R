@@ -19,3 +19,7 @@ test_that("ambiguous or unknown labels are errors", {
     expect_error(time_from_labels(c("a", "z"), c("a")), "z")
     expect_error(time_from_labels(c("Day1", NA)), "NA")
 })
+
+test_that("the adapter is exported", {
+    expect_true("time_from_labels" %in% getNamespaceExports("phylotime"))
+})
