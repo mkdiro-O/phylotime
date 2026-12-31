@@ -1,6 +1,6 @@
 # Numeric, unaligned time in phylotime
 
-Status: draft, awaiting approval
+Status: approved (per-sample numbers for the antibiotic example; legend is not clickable, so a continuous color bar)
 
 ## Intent
 
