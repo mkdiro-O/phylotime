@@ -1,16 +1,14 @@
-#' Run PCA on a 3D abundance array
+#' Run PCA on the measured samples
 #'
-#' Flattens the array to a 2D matrix (subjects*timepoints x OTUs), removes
-#' zero-variance columns, and runs scaled PCA.
+#' Removes zero-variance columns and runs scaled PCA.
 #'
-#' @param arr 3D array [subjects, OTUs, timepoints].
+#' @param mat Numeric matrix (records x OTUs).
 #' @return A list with:
 #'   \item{scores}{n x 2 matrix of PC1 and PC2 scores.}
 #'   \item{var_pct}{Length-2 numeric with percent variance explained.}
 #' @importFrom stats prcomp var
 #' @noRd
-run_pca <- function(arr) {
-    mat <- flatten_array(arr)
+run_pca <- function(mat) {
     keep <- apply(mat, 2, var) > 0
     mat <- mat[, keep]
     pca <- prcomp(mat, scale. = TRUE)
@@ -20,26 +18,21 @@ run_pca <- function(arr) {
 
 #' Build PCA data for the JavaScript visualization
 #'
-#' @param subjects Character vector of unique subject IDs (ordered).
-#' @param time_labels Character vector of unique timepoint labels (ordered).
-#' @param subject_groups Character vector of group assignments, one per subject.
+#' @param samples List with \code{subject} and \code{time}, one element per
+#'   record, as returned by \code{build_samples}.
+#' @param subject_groups Character vector of group assignments named by
+#'   subject.
 #' @param pca_result List returned by \code{run_pca}.
 #' @return A list with \code{var_explained} and \code{points} (data.frame).
 #' @noRd
-build_pca_data <- function(subjects, time_labels, subject_groups, pca_result) {
-    n_sub <- length(subjects)
-    n_times <- length(time_labels)
-
+build_pca_data <- function(samples, subject_groups, pca_result) {
     points <- data.frame(
-        sample_id = paste0(
-            rep(subjects, n_times), "_",
-            rep(time_labels, each = n_sub)
-        ),
-        x = round(pca_result$scores[, 1], 4),
-        y = round(pca_result$scores[, 2], 4),
-        subject = rep(subjects, n_times),
-        timepoint = rep(time_labels, each = n_sub),
-        group = rep(subject_groups, n_times),
+        sample_id = paste0(samples$subject, "_", samples$time),
+        x = round(unname(pca_result$scores[, 1]), 4),
+        y = round(unname(pca_result$scores[, 2]), 4),
+        subject = samples$subject,
+        timepoint = samples$time,
+        group = as.character(unname(subject_groups[samples$subject])),
         stringsAsFactors = FALSE
     )
 

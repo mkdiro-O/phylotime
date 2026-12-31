@@ -1,3 +1,9 @@
+#' One unnamed value vector per OTU, ordered like the rows of \code{mat}
+#' @noRd
+column_values <- function(mat) {
+    lapply(stats::setNames(nm = colnames(mat)), function(otu) unname(mat[, otu]))
+}
+
 #' Insert an OTU into the tree hierarchy
 #'
 #' Walks down the taxonomy ranks, creating intermediate nodes as needed,
@@ -84,16 +90,16 @@ finalize_node <- function(node, dup_names = character(0),
 #'
 #' Walks the edge matrix of a \code{phylo} tree to build the nested list
 #' structure expected by the d3 visualization. Tip values come from the
-#' abundance array; internal node values are computed bottom-up by summing
+#' abundance matrix; internal node values are computed bottom-up by summing
 #' descendant values.
 #'
 #' @param tree An object of class \code{phylo} with \code{tip.label} matching
-#'   \code{dimnames(arr)[[2]]} and \code{node.label} for internal nodes.
-#' @param arr A 3D array [subjects, OTUs, timepoints].
+#'   \code{colnames(mat)} and \code{node.label} for internal nodes.
+#' @param mat A matrix [records, OTUs] of measured samples.
 #' @return A nested list ready for JSON serialization.
 #' @noRd
-phylo_to_tree_data <- function(tree, arr) {
-    otu_values <- extract_otu_values(arr)
+phylo_to_tree_data <- function(tree, mat) {
+    otu_values <- column_values(mat)
     n_tips <- length(tree$tip.label)
 
     # Ensure internal nodes have labels
@@ -119,7 +125,7 @@ phylo_to_tree_data <- function(tree, arr) {
         if (node_id <= n_tips) {
             # Leaf node
             vals <- otu_values[[name]]
-            if (is.null(vals)) vals <- rep(0, dim(arr)[1] * dim(arr)[3])
+            if (is.null(vals)) vals <- rep(0, nrow(mat))
             return(list(
                 name = name, display_name = name,
                 value = vals, summary = sum(vals)
@@ -182,18 +188,18 @@ disambiguate_node <- function(node, dup_names, parent_path = "") {
 #' Build tree hierarchy from taxonomy
 #'
 #' Constructs the nested list structure expected by the d3 tree
-#' visualization directly from a taxonomy matrix and abundance array.
+#' visualization directly from a taxonomy matrix and abundance matrix.
 #'
 #' @param taxonomy A matrix or data.frame of taxonomy ranks. Rows correspond
-#'   to OTUs (rownames must match \code{dimnames(arr)[[2]]}). Columns are
+#'   to OTUs (rownames must match \code{colnames(mat)}). Columns are
 #'   taxonomy ranks from broadest (e.g. Kingdom) to most specific (e.g.
 #'   Species). \code{NA} or empty strings indicate missing ranks.
-#' @param arr A 3D array [subjects, OTUs, timepoints].
+#' @param mat A matrix [records, OTUs] of measured samples.
 #' @return A nested list ready for JSON serialization.
 #' @noRd
-phylotime_tree_data <- function(taxonomy, arr) {
-    otu_names <- dimnames(arr)[[2]]
-    otu_values <- extract_otu_values(arr)
+phylotime_tree_data <- function(taxonomy, mat) {
+    otu_names <- colnames(mat)
+    otu_values <- column_values(mat)
 
     # Root = unique value of the first column (broadest rank)
     root_vals <- unique(taxonomy[, 1])
