@@ -38,9 +38,9 @@ remotes::install_github("mkdiro-O/phylotime")
 
 # Quick Start
 
-The block below applies phylotime to a small random dataset. Hover over the
-tree to display each node's average abundance over time, press Space to lock a
-node, and brush subjects on the PCA scatter plot to filter the time series.
+The block below applies phylotime to a small random dataset. Hover over a tree
+node to plot its average abundance over time and press Space to lock it. Brush
+the PCA to select subjects.
 
 ```{r quickstart}
 library(phylotime)
@@ -91,12 +91,10 @@ phylotime(x, taxonomy,
 
 # Interacting with the Visualization
 
-- **Tree.** Hovering over a node shows its name and plots its abundance in the
-  time series. Press **Space** to lock the node, so that its series stays as you
-  move the mouse; press Space again to unlock it. Click a node to collapse or expand its subtree, and press **Esc**
-  to freeze the hover highlight. To find a taxon by name, start typing in the
-  search box and pick one of the suggested names; the matching branch is
-  highlighted in the tree.
+- **Tree.** Hover over a node to show its name and time series. Press **Space**
+  to lock or unlock it. Click a node to collapse or expand its subtree, and
+  press **Esc** to freeze the hover highlight. To find a taxon, type in the
+  search box and pick a suggested name; its branch is highlighted.
 - **PCA.** Drag a rectangle to select subjects; the time series then shows only
   those subjects. Drawing another rectangle adds to the selection, existing
   rectangles can be moved or resized, the × button removes one, and
@@ -105,15 +103,14 @@ phylotime(x, taxonomy,
 
 The `color` argument switches between linking styles:
 
-- `NULL` (default) — PCA points are colored by time on a continuous scale and
+- `NULL` (default): PCA points are colored by time on a continuous scale and
   time series lines are gray.
-- `"timepoint"` — as the default, but time series dots are also colored by
+- `"timepoint"`: as the default, but time series dots are also colored by
   time.
-- `"scatter brush"` — each PCA rectangle gets its own color, and the selected
+- `"scatter brush"`: each PCA rectangle gets its own color, and the selected
   subjects' lines take that color.
-- `"tree"` — each Space press locks the hovered node in a new color, so several
-  taxa can be overlaid in the time series. The next node you hover is previewed
-  beside them.
+- `"tree"`: each locked node gets a new color, so that taxa can be compared.
+  The hovered node is previewed beside them.
 
 In every mode, the time series shows all subjects until you brush the PCA.
 
