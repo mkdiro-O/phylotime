@@ -25,26 +25,31 @@ time_from_labels <- function(labels, levels = NULL) {
     if (anyNA(labels)) stop("labels must not contain NA", call. = FALSE)
 
     if (is.null(levels)) {
-        pattern <- "^([A-Za-z_. ]*?)(-?[0-9]+(\\.[0-9]+)?)$"
-        bad <- unique(labels[!grepl(pattern, labels, perl = TRUE)])
-        if (length(bad) > 0) {
-            stop("Cannot read a number from: ", toString(bad),
-                 ". Give their order or values in `levels`.", call. = FALSE)
-        }
-        return(as.numeric(sub(pattern, "\\2", labels, perl = TRUE)))
-    }
-
-    if (is.numeric(levels)) {
-        keys <- names(levels)
-        values <- unname(levels)
+        parse_labels(labels)
     } else {
-        keys <- as.character(levels)
-        values <- seq_along(keys)
+        lookup_labels(labels, levels)
     }
-    ix <- match(labels, keys)
-    if (anyNA(ix)) {
-        stop("Labels not in `levels`: ", toString(unique(labels[is.na(ix)])),
-             call. = FALSE)
+}
+
+# Read the number that ends each label, such as the 4 in "Day4".
+parse_labels <- function(labels) {
+    pattern <- "^([A-Za-z_. ]*?)(-?[0-9]+(\\.[0-9]+)?)$"
+    bad <- unique(labels[!grepl(pattern, labels, perl = TRUE)])
+    if (length(bad) > 0) {
+        stop("Cannot read a number from: ", toString(bad),
+             ". Give their order or values in `levels`.", call. = FALSE)
     }
-    as.numeric(values[ix])
+    as.numeric(sub(pattern, "\\2", labels, perl = TRUE))
+}
+
+# Find each label in `levels`, a named numeric vector or an ordering of labels.
+lookup_labels <- function(labels, levels) {
+    if (!is.numeric(levels)) {
+        levels <- stats::setNames(seq_along(levels), levels)
+    }
+    unknown <- setdiff(labels, names(levels))
+    if (length(unknown) > 0) {
+        stop("Labels not in `levels`: ", toString(unknown), call. = FALSE)
+    }
+    as.numeric(levels[labels])
 }

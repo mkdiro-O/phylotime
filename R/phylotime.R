@@ -139,15 +139,11 @@ phylotime <- function(
         color <- match.arg(color, c("scatter brush", "tree", "timepoint"))
     }
 
-    if (!is.numeric(timepoint) || !all(is.finite(timepoint))) {
-        stop("timepoint must be numeric with no missing values. ",
-             "Convert labels with time_from_labels().", call. = FALSE)
-    }
+    stopifnot(
+        "timepoint must be finite numbers; see time_from_labels()" =
+            is.numeric(timepoint) && all(is.finite(timepoint))
+    )
     if (!is.null(time_breaks)) {
-        stopifnot(
-            "time_breaks must be a named numeric vector" =
-                is.numeric(time_breaks) && !is.null(names(time_breaks))
-        )
         time_breaks <- list(
             value = I(as.numeric(unname(time_breaks))),
             label = I(names(time_breaks))
