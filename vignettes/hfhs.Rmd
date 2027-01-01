@@ -105,12 +105,12 @@ rownames(tax_clean) <- taxa$X1
 
 # Visualization
 
-`phylotime()` needs numeric sampling times, so we convert the day labels with
-`time_from_labels()`. The time axis is proportional to time, so days 1, 4, and
-7 are spaced three days apart. We can now create the visualization. The tree shows the taxonomic
-hierarchy, the PCA scatter plot separates samples by diet group, and the time
-series tracks relative abundance from day 0 to day 7. Setting
-`color = "scatter brush"` lets us compare groups of mice selected on the PCA.
+`phylotime()` requires numeric sampling times, which `time_from_labels()`
+extracts from the day labels. The time axis is linear: the intervals between
+days 0, 1, 4, and 7 are drawn in the ratio 1:3:3. In the visualization, the
+tree is the taxonomic hierarchy, the PCA separates samples by diet, and the
+time series follows relative abundance from day 0 to day 7. The option
+`color = "scatter brush"` compares groups of mice selected on the PCA.
 
 ```{r visualize}
 phylotime(x, tax_clean,
@@ -130,8 +130,8 @@ The time series stays empty until you both lock a tree node (hover and press
 Space) and brush the PCA. It plots the average relative abundance per OTU
 within the selected clade, so values for large clades are small.
 
-In both the PCA and the time series, HFHS mice are drawn as circles and normal
-diet mice as squares.
+Shape encodes diet in both the PCA and the time series: circles for HFHS mice,
+squares for mice on the normal diet.
 The HFHS samples from days 1, 4, and 7 form their own cluster, while the
 day 0 HFHS samples, taken before the diets differ, sit with the normal diet
 mice (hover over a point to see its mouse and day).

@@ -26,9 +26,8 @@ This dataset, stored as a phyloseq object, groups their samples into seven
 phases: before antibiotics, during each course, the period right after each
 course (WPC), the interim between courses, and after treatment.
 
-We use phylotime to follow each subject's samples through treatment and to
-identify taxa that are depleted during antibiotic exposure and those that
-recover afterward.
+We use phylotime to find the taxa depleted by the antibiotic and those that
+recover.
 
 # Setup
 
@@ -55,11 +54,9 @@ tax <- as.data.frame(tax_table(abt))
 
 # Data Preparation
 
-Each sample is plotted on its own; nothing is averaged within a phase. The
-`time` column counts each subject's samples in order (1, 2, 3, ...). It is not
-a date: the study lasted about ten months with samples unevenly spread, and the
-subjects have different numbers of samples (D 56, E 52, F 54). We therefore
-label the axis "Sample number".
+Samples are not averaged. The column `time` numbers each subject's samples in
+order (D has 56, E 52, F 54). Since they are unevenly spaced in time, it records
+order, not duration.
 
 Sequencing depth ranges from about 6,000 to 42,000 reads per sample, so we
 first convert each sample to relative abundances.
@@ -70,10 +67,8 @@ rel <- sweep(otu, 2, colSums(otu), "/")
 x <- t(rel[taxa_names(abt), sd$sample_id])
 ```
 
-We show the treatment phase with point shapes. To keep the shapes easy to tell
-apart, we merge related phases into five: before treatment, during either
-ciprofloxacin course (Cp), the period after either course (WPC), the interim
-between courses, and after treatment.
+Point shape encodes phase. To keep shapes distinct, we merge the two courses
+(Cp) and the two periods after them (WPC), leaving five classes.
 
 ```{r merge-phases}
 phase <- c(
@@ -84,9 +79,8 @@ phase <- c(
 sd$phase <- unname(phase[as.character(sd$condition)])
 ```
 
-Because the counter is per subject, the same sample number can fall in a
-different phase for different subjects. These are the sample numbers in each of
-the original phases, with the merged phase that sets their shape.
+A sample number need not fall in the same phase for every subject. The table
+gives the first and last sample number of each phase.
 
 ```{r phases}
 ranges <- tapply(
@@ -132,10 +126,8 @@ c(otus_kept = ncol(x_sub), share_of_reads = mean(rowSums(x_sub)))
 
 # Visualization
 
-We pass the merged phase as `group`, which may change over time within a
-subject, and name it in the legend with `group_label`. We set
-`color = "timepoint"`, which colors the dots in the time series by sample number
-using the same scale as the PCA.
+The five classes are passed as `group`, which may vary within a subject.
+Setting `color = "timepoint"` colors sample number alike in both panels.
 
 ```{r visualize}
 phylotime(x_sub, tax_sub,
@@ -150,52 +142,39 @@ phylotime(x_sub, tax_sub,
 
 ## Interpretation
 
-The PCA panel separates the three subjects: each person's samples are generally
-more similar to each other than to any other subject's. This matches the
-individualized responses described by Dethlefsen and Relman (2011). Point
-shapes show the phase of each sample, in both the PCA and the time series, so
-you can follow each line through the two courses. Hovering over a point names its
-subject, sample number, and phase. Brushing one cluster restricts the time
-series to that subject.
+The PCA separates the three subjects: samples are generally closer within a
+subject than between subjects, in agreement with the individualized responses
+described by Dethlefsen and Relman (2011). Brushing one cluster restricts the
+time series to that subject.
 
 Locking tree nodes (hover and press Space) shows which taxa respond to
-ciprofloxacin. The percentages below are the clade's share of reads, averaged
-over each subject's samples in a phase. The time series instead plots the
-average relative abundance per OTU within the clade, so its values are much
-smaller. Rikenellaceae, a Bacteroidetes family, falls during the first
-course in all three subjects, from 10% of reads to 0.3% in D, 1.4% to 0.3% in
-E, and 2.0% to 0.4% in F. It comes back in the interim, fully in E and only
-partly in D and F. The second course has a weaker and less consistent effect:
-D loses it again, while E and F drop by less.
+ciprofloxacin. Averaged by phase, Rikenellaceae, a Bacteroidetes family, falls
+during the first course from 10% to 0.3% of reads in D, 1.4% to 0.3% in E, and
+2.0% to 0.4% in F. In the interim it recovers, fully only in E. The second
+course depletes it again in D, and less in E and F. (The time series shows
+these shares divided by the clade's number of OTUs.)
 
 ```{r abt-rikenellaceae, echo = FALSE, fig.align = "center", out.width = "100%"}
 knitr::include_graphics("Figures/abt_rikenellaceae.png")
 ```
 
-*phylotime view of the antibiotic data with the Rikenellaceae node locked. The
-PCA (bottom left) shows the samples colored by sample number and shaped by
-phase. In the time
-series (right), Rikenellaceae collapses around samples 12 to 23, the first
-course and the days after it.*
+*Rikenellaceae locked; color is sample number, shape is phase. The family
+collapses around samples 12 to 23, the first course and the days after it.*
 
-Not all Bacteroidetes decline: *Bacteroides* (the
-`Bacteroidaceae_Bacteroides` node) is higher in the period right after each
-course (WPC) than before treatment in all three subjects (54-60% of reads after
-the first course, against 30-46% before), and falls back in the interim.
-Clostridiales dip after the first course in E and F but not in D, and in F they
-have not returned to their starting level by the end of the study.
+In contrast, *Bacteroides* (`Bacteroidaceae_Bacteroides`) is higher in each
+WPC period than before treatment in all subjects (after the first course,
+54-60% of reads against 30-46%). Clostridiales decrease after the first course
+in E and F, but not D; F has not recovered by the end.
 
 ```{r abt-bacteroides, echo = FALSE, fig.align = "center", out.width = "100%"}
 knitr::include_graphics("Figures/abt_bacteroides.png")
 ```
 
-*The same view with the Bacteroidaceae\_Bacteroides node locked. Bacteroides
-rises and falls with the two courses.*
+*Bacteroides locked. It is high after each course and lower between them.*
 
-Diversity is also affected. The average number of OTUs detected per sample is
-at its lowest after one of the two courses (the second in D and E, the first in
-F), and in all three subjects it is still lower after treatment than before it,
-consistent with the incomplete recovery reported in the original study.
+The mean number of OTUs detected per sample is lowest after the second course
+in D and E, and after the first in F. In all three it is lower after treatment
+than before, in agreement with the incomplete recovery originally reported.
 
 # Session Info
 
