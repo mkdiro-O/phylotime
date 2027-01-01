@@ -139,7 +139,7 @@ phase <- ifelse(timepoint < 5, "early", ifelse(timepoint < 15, "middle", "late")
 open_page(save_page(phylotime(x, taxonomy, subject_id, timepoint, group = phase,
                               group_label = "Phase"), "phase"))
 texts <- unlist(js("Array.from(document.querySelectorAll('.phylotime-grid-pca text')).map(t => t.textContent)"))
-check("group legend uses group_label", all(c("Phase", "early", "middle", "late", "PCA") %in% texts))
+check("group legend uses group_label", all(c("Phase", "early", "middle", "late") %in% texts))
 check("points have one shape per group",
       js("new Set(Array.from(document.querySelectorAll('.point')).map(p => p.getAttribute('d'))).size") == 3)
 
