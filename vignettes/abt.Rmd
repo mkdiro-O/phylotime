@@ -70,15 +70,30 @@ rel <- sweep(otu, 2, colSums(otu), "/")
 x <- t(rel[taxa_names(abt), sd$sample_id])
 ```
 
+We show the treatment phase with point shapes. To keep the shapes easy to tell
+apart, we merge related phases into five: before treatment, during either
+ciprofloxacin course (Cp), the period after either course (WPC), the interim
+between courses, and after treatment.
+
+```{r merge-phases}
+phase <- c(
+    "Pre Cp" = "Before", "1st Cp" = "Cp", "1st WPC" = "WPC",
+    "Interim" = "Between", "2nd Cp" = "Cp", "2nd WPC" = "WPC",
+    "Post Cp" = "After"
+)
+sd$phase <- unname(phase[as.character(sd$condition)])
+```
+
 Because the counter is per subject, the same sample number can fall in a
-different treatment phase for different subjects. These are the sample numbers
-in each phase.
+different phase for different subjects. These are the sample numbers in each of
+the original phases, with the merged phase that sets their shape.
 
 ```{r phases}
-knitr::kable(tapply(
+ranges <- tapply(
     sd$time, list(sd$condition, sd$ind),
     function(t) paste(range(t), collapse = "-")
-))
+)
+knitr::kable(data.frame(Shape = unname(phase[rownames(ranges)]), ranges))
 ```
 
 # Taxonomy Cleaning
@@ -117,14 +132,17 @@ c(otus_kept = ncol(x_sub), share_of_reads = mean(rowSums(x_sub)))
 
 # Visualization
 
-Since all three subjects received the same treatment, we omit the `group`
-argument. We set `color = "timepoint"`, which colors the dots in the time
-series by sample number using the same scale as the PCA.
+We pass the merged phase as `group`, which may change over time within a
+subject, and name it in the legend with `group_label`. We set
+`color = "timepoint"`, which colors the dots in the time series by sample number
+using the same scale as the PCA.
 
 ```{r visualize}
 phylotime(x_sub, tax_sub,
     subject_id = as.character(sd$ind),
     timepoint  = sd$time,
+    group      = sd$phase,
+    group_label = "Phase",
     time_label = "Sample number",
     color      = "timepoint"
 )
@@ -134,8 +152,10 @@ phylotime(x_sub, tax_sub,
 
 The PCA panel separates the three subjects: each person's samples are generally
 more similar to each other than to any other subject's. This matches the
-individualized responses described by Dethlefsen and Relman (2011). Brushing
-one cluster restricts the time series to that subject.
+individualized responses described by Dethlefsen and Relman (2011). Point
+shapes show the phase of each sample, and hovering over a point names its
+subject, sample number, and phase. Brushing one cluster restricts the time
+series to that subject.
 
 Locking tree nodes (hover and press Space) shows which taxa respond to
 ciprofloxacin. The percentages below are the clade's share of reads, averaged
@@ -152,7 +172,8 @@ knitr::include_graphics("Figures/abt_rikenellaceae.png")
 ```
 
 *phylotime view of the antibiotic data with the Rikenellaceae node locked. The
-PCA (bottom left) shows the samples colored by sample number. In the time
+PCA (bottom left) shows the samples colored by sample number and shaped by
+phase. In the time
 series (right), Rikenellaceae collapses around samples 12 to 23, the first
 course and the days after it.*
 

@@ -98,7 +98,8 @@ The `color` argument chooses how the panels are linked:
   al. 2020), comparing diet groups with `color = "scatter brush"`.
 - **abt**: repeated antibiotic treatment of the human gut microbiome
   (Dethlefsen and Relman 2011), following about 50 samples from each of
-  three subjects with `color = "timepoint"`.
+  three subjects with `color = "timepoint"` and point shapes for the
+  treatment phase.
 
 ## Limitations
 
