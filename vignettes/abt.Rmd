@@ -158,7 +158,7 @@ you can follow each line through the two courses. Hovering over a point names it
 subject, sample number, and phase. Brushing one cluster restricts the time
 series to that subject.
 
-Locking tree nodes (hover and press Space) shows which taxa respond to
+Hovering over tree nodes (press Space to lock one) shows which taxa respond to
 ciprofloxacin. The percentages below are the clade's share of reads, averaged
 over each subject's samples in a phase. The time series instead plots the
 average relative abundance per OTU within the clade, so its values are much

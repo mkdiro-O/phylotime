@@ -71,8 +71,9 @@ phylotime(x, taxonomy,
 )
 ```
 
-Hover over a tree node and press Space to lock it and plot its abundance over
-time; press Space again to unlock it. Click a node to collapse or expand its
+Hover over the tree to plot each node's abundance over time as you move. Press
+Space to lock a node so that its series stays; press Space again to unlock it.
+The time series shows all subjects until you brush the PCA. Click a node to collapse or expand its
 subtree, and press Escape to freeze the hover highlight. To find a taxon by
 name, start typing in the search box and pick one of the suggested names; the
 matching branch is highlighted in the tree. Drag rectangles on the PCA to
@@ -87,7 +88,8 @@ The `color` argument chooses how the panels are linked:
 - `"scatter brush"`: each PCA rectangle gets its own color, and the selected
   subjects' lines take that color.
 - `"tree"`: each Space press locks the hovered node in a new color, so several
-  taxa can be compared in the time series.
+  taxa can be compared in the time series. The next node you hover is previewed
+  beside them.
 
 ## Vignettes
 

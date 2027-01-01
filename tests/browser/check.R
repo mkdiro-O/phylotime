@@ -134,6 +134,36 @@ for (name in names(modes)) {
     shot(name)
 }
 
+# Hovering the tree previews a node for all subjects, before Space or a brush.
+hover_node <- function(i) {
+    p <- center(".phylotime-tree #tree circle", i)
+    hover(p[1], p[2])
+}
+status <- function() js("document.querySelector('.phylotime-ts-status').textContent")
+for (name in names(modes)) {
+    open_page(save_page(widget(modes[[name]]), paste0("preview_", name)))
+    hover_node(1)
+    first <- status()
+    check(paste(name, "hover shows every subject"),
+          count(".ts-line") == 6 && count(".ts-dot") == n)
+    hover_node(2)
+    check(paste(name, "series follow the pointer"), status() != first)
+    hover(1, 1)
+    check(paste(name, "the last preview stays"), count(".ts-line") == 6)
+    shot(paste0("preview_", name))
+
+    # A locked node survives crossing other nodes on the way to the chart.
+    lock_node(1)
+    locked <- status()
+    hover_node(2)
+    check(paste(name, "lines while previewing beside a locked node"),
+          count(".ts-line") == if (name == "tree") 12 else 6)
+    shot(paste0("locked_", name))
+    hover(1, 1)
+    check(paste(name, "only the locked node stays"),
+          status() == locked && count(".ts-line") == 6)
+}
+
 # Groups that change over time: one shape per group, and no cohort title
 phase <- ifelse(timepoint < 5, "early", ifelse(timepoint < 15, "middle", "late"))
 open_page(save_page(phylotime(x, taxonomy, subject_id, timepoint, group = phase,

@@ -126,8 +126,8 @@ phylotime(x, tax_clean,
 
 We use `color = "scatter brush"`, so each rectangle drawn on the PCA gets its
 own color and the selected mice's lines in the time series take that color.
-The time series stays empty until you both lock a tree node (hover and press
-Space) and brush the PCA. It plots the average relative abundance per OTU
+Hover over the tree to plot a node, and press Space to lock it. All mice are
+shown in gray until you brush the PCA. The time series plots the average relative abundance per OTU
 within the selected clade, so values for large clades are small.
 
 In both the PCA and the time series, HFHS mice are drawn as circles and normal
