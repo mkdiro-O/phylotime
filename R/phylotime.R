@@ -56,7 +56,8 @@ check_inputs <- function(x, taxonomy, subject_id, timepoint, group) {
 #'   \code{x}. Subjects may be sampled at different times. Use
 #'   \code{\link{time_from_labels}} to convert labels such as \code{"Day4"}.
 #' @param group Optional vector of group labels, one per row of \code{x},
-#'   shown as point shapes on the PCA. A subject's group may change over time,
+#'   shown as point shapes in the PCA and time series. A subject's group may
+#'   change over time,
 #'   such as a treatment phase.
 #' @param color Color mode for linking the PCA and timesearcher.
 #'   \code{NULL} (default) uses the original gray-line behavior.
@@ -202,7 +203,8 @@ phylotime <- function(
             tree_data = tree_json,
             pca_data = pca_data,
             samples = list(
-                subject = I(samples$subject), time = I(samples$time)
+                subject = I(samples$subject), time = I(samples$time),
+                group = I(samples$group)
             ),
             subjects = I(subjects),
             time_range = range(samples$time),

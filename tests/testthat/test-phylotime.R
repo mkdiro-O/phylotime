@@ -249,3 +249,10 @@ test_that("group_label flows into opts", {
                    group = d$group, group_label = "Phase")
     expect_equal(w$x$opts$group_label, "Phase")
 })
+
+test_that("the widget gets each record's group for the time series", {
+    d <- random_inputs(n_subjects = 2, n_times = 2, n_groups = 1)
+    phase <- c("pre", "pre", "post", "pre")
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint, group = phase)
+    expect_equal(as.vector(w$x$samples$group), w$x$pca_data$points$group)
+})

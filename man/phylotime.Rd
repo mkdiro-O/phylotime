@@ -45,7 +45,8 @@ node names in the tree; if absent, defaults are generated.
 \code{\link{time_from_labels}} to convert labels such as \code{"Day4"}.}
 
 \item{group}{Optional vector of group labels, one per row of \code{x},
-shown as point shapes on the PCA. A subject's group may change over time,
+shown as point shapes in the PCA and time series. A subject's group may
+change over time,
 such as a treatment phase.}
 
 \item{color}{Color mode for linking the PCA and timesearcher.

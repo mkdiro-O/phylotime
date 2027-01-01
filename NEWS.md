@@ -10,6 +10,7 @@
 * `group` may change over time within a subject, such as a treatment phase.
   Previously only each subject's first value was used. The new `group_label`
   argument names the groups in the legend.
+* Time-series points use the same group shapes as the PCA.
 * New `time_breaks` argument names times on the axis and color bar.
 * The bundled tree code is updated to a newer `phylobar-js`, which includes a
   fix to the tree legend.

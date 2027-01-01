@@ -143,6 +143,31 @@ check("group legend uses group_label", all(c("Phase", "early", "middle", "late")
 check("points have one shape per group",
       js("new Set(Array.from(document.querySelectorAll('.point')).map(p => p.getAttribute('d'))).size") == 3)
 
+# The time series uses the same shapes, also after hovering and brushing.
+# A path's letters identify its symbol whatever its size.
+shape_of <- function(selector) {
+    unlist(js(sprintf("Array.from(document.querySelectorAll('%s')).map(e =>
+        e.__data__.subject + ' ' + e.__data__.timepoint + ' ' +
+        e.getAttribute('d').replace(/[^A-Za-z]/g, ''))", selector)))
+}
+same_shapes <- function(label) {
+    check(label, setequal(shape_of(".ts-dot"), shape_of(".point")))
+}
+for (mode in list(NULL, "scatter brush", "tree")) {
+    name <- if (is.null(mode)) "default" else mode
+    open_page(save_page(phylotime(x, taxonomy, subject_id, timepoint, group = phase,
+                                  color = mode), paste0("shapes_", sub(" ", "_", name))))
+    lock_node(1)
+    if (!is.null(mode)) brush_all()
+    same_shapes(paste(name, "time-series shapes match the PCA"))
+    p <- center(".ts-dot", 3)
+    hover(p[1], p[2])
+    same_shapes(paste(name, "shapes are kept while hovering"))
+    hover(1, 1)
+    same_shapes(paste(name, "shapes are kept after hovering"))
+}
+shot("shapes")
+
 # Hover behavior, default mode
 open_page(save_page(widget(), "hover"))
 lock_node(1)
