@@ -130,7 +130,8 @@ The time series stays empty until you both lock a tree node (hover and press
 Space) and brush the PCA. It plots the average relative abundance per OTU
 within the selected clade, so values for large clades are small.
 
-In the PCA, HFHS mice are drawn as circles and normal diet mice as squares.
+In both the PCA and the time series, HFHS mice are drawn as circles and normal
+diet mice as squares.
 The HFHS samples from days 1, 4, and 7 form their own cluster, while the
 day 0 HFHS samples, taken before the diets differ, sit with the normal diet
 mice (hover over a point to see its mouse and day).

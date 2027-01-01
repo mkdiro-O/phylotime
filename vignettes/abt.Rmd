@@ -153,7 +153,8 @@ phylotime(x_sub, tax_sub,
 The PCA panel separates the three subjects: each person's samples are generally
 more similar to each other than to any other subject's. This matches the
 individualized responses described by Dethlefsen and Relman (2011). Point
-shapes show the phase of each sample, and hovering over a point names its
+shapes show the phase of each sample, in both the PCA and the time series, so
+you can follow each line through the two courses. Hovering over a point names its
 subject, sample number, and phase. Brushing one cluster restricts the time
 series to that subject.
 
