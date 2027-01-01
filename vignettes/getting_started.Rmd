@@ -144,7 +144,9 @@ afterward.
   `colnames(x)`, or an `ape` `phylo` tree whose tip labels match `colnames(x)`.
 - `subject_id` — Character vector of subject IDs, one per row of `x`.
 - `timepoint` — Numeric vector of sampling times, one per row of `x`.
-- `group` — Optional character vector of group labels.
+- `group` — Optional vector of group labels, one per row, shown as point shapes
+  on the PCA. A subject's group may change over time.
+- `group_label` — Heading for the groups in the legend (default `"Group"`).
 - `color` — Linking style: `NULL`, `"timepoint"`, `"scatter brush"`, or
   `"tree"` (see above).
 - `palette` — Optional color palette for the tree visualization.

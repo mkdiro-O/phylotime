@@ -206,6 +206,7 @@ HTMLWidgets.widget({
           allSubjects: allSubjects,
           title: pcaTitle,
           timeLabel: opts.time_label || "Time",
+          groupLabel: opts.group_label || "Group",
           timeRange: timeRange,
           timeBreaks: timeBreaks,
           colorMode: colorMode,

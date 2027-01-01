@@ -15,7 +15,8 @@ between groups.
 
 The main function, `phylotime()`, takes a samples × taxa abundance matrix, a
 taxonomy table (or a `phylo` tree), and vectors identifying the subject and
-sampling time of each sample, with an optional group label. Times are numeric,
+sampling time of each sample, with an optional group label (a fixed cohort or
+something that changes over time, such as a treatment phase). Times are numeric,
 and subjects may be sampled at different times; `time_from_labels()` converts
 labels such as `"Day4"`. The tree is drawn with
 [phylobar](https://github.com/mkdiro-O/phylobar).

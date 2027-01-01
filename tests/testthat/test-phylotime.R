@@ -218,3 +218,34 @@ test_that("complete aligned data matches the previous results", {
     expect_equal(abs(p$x), abs(old$points$x))
     expect_equal(abs(p$y), abs(old$points$y))
 })
+
+# ── Groups that change over time ──
+
+test_that("PCA points take their own sample's group", {
+    d <- random_inputs(n_subjects = 2, n_times = 3, n_groups = 1)
+    phase <- c("pre", "pre", "during", "pre", "after", "during")
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint, group = phase)
+    p <- w$x$pca_data$points
+    expect_equal(p$group[p$subject == "S1"], c("pre", "during", "after"))
+    expect_equal(p$group[p$subject == "S2"], c("pre", "pre", "during"))
+    # No fixed cohorts, so nothing to list in the PCA title
+    expect_length(w$x$groups, 0)
+    expect_named(w$x$groups, character(0))
+})
+
+test_that("fixed groups still split subjects into cohorts", {
+    d <- random_inputs(n_subjects = 4, n_times = 2)
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint,
+                   group = factor(d$group, levels = c("G2", "G1")))
+    expect_equal(names(w$x$groups), c("G2", "G1"))
+    expect_equal(w$x$groups$G1, c("S1", "S3"))
+})
+
+test_that("group_label flows into opts", {
+    d <- random_inputs()
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint)
+    expect_equal(w$x$opts$group_label, "Group")
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint,
+                   group = d$group, group_label = "Phase")
+    expect_equal(w$x$opts$group_label, "Phase")
+})

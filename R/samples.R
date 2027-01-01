@@ -1,16 +1,18 @@
 #' Reduce the input to one record per measured sample
 #'
 #' Averages rows that share a subject and time. No record is created for a
-#' time at which a subject was not sampled.
+#' time at which a subject was not sampled. A record takes the group of its
+#' first row.
 #'
 #' @param x Numeric matrix of abundances (samples x OTUs).
 #' @param subject_id Vector of subject IDs, length == nrow(x).
 #' @param timepoint Numeric vector of sampling times, length == nrow(x).
-#' @return A list with \code{mat} (records x OTUs), \code{subject} and
-#'   \code{time}. Records are ordered by the subject's first appearance, then
+#' @param group Optional vector of group labels, length == nrow(x).
+#' @return A list with \code{mat} (records x OTUs), \code{subject},
+#'   \code{time}, and \code{group} (\code{NULL} without groups). Records are ordered by the subject's first appearance, then
 #'   by time.
 #' @noRd
-build_samples <- function(x, subject_id, timepoint) {
+build_samples <- function(x, subject_id, timepoint, group = NULL) {
     subject_id <- as.character(subject_id)
     subjects <- unique(subject_id)
     times <- sort(unique(timepoint))
@@ -26,6 +28,7 @@ build_samples <- function(x, subject_id, timepoint) {
     list(
         mat = mat,
         subject = subjects[(keys - 1) %/% n_times + 1],
-        time = as.numeric(times[(keys - 1) %% n_times + 1])
+        time = as.numeric(times[(keys - 1) %% n_times + 1]),
+        group = if (!is.null(group)) as.character(group[match(keys, key)])
     )
 }

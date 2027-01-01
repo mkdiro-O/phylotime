@@ -16,3 +16,9 @@ test_that("input row order does not change the time order", {
     expect_equal(phylotime:::build_samples(x[o, ], id[o], tm[o]),
                  phylotime:::build_samples(x, id, tm))
 })
+
+test_that("each record keeps its own sample's group", {
+    s <- phylotime:::build_samples(x, c("S1", "S1", "S2", "S2"), c(5, 1, 1, 5),
+                                   c("post", "pre", "pre", "post"))
+    expect_equal(s$group, c("pre", "post", "pre", "post"))
+})

@@ -18,6 +18,7 @@ phylotime(
   tree_height = 200,
   time_label = "Time",
   time_breaks = NULL,
+  group_label = "Group",
   element_id = NULL
 )
 }
@@ -43,8 +44,9 @@ node names in the tree; if absent, defaults are generated.
 \code{x}. Subjects may be sampled at different times. Use
 \code{\link{time_from_labels}} to convert labels such as \code{"Day4"}.}
 
-\item{group}{Optional character vector of group labels, one per row of
-\code{x}.}
+\item{group}{Optional vector of group labels, one per row of \code{x},
+shown as point shapes on the PCA. A subject's group may change over time,
+such as a treatment phase.}
 
 \item{color}{Color mode for linking the PCA and timesearcher.
 \code{NULL} (default) uses the original gray-line behavior.
@@ -68,6 +70,9 @@ colors timesearcher lines to match.
 
 \item{time_breaks}{Optional named numeric vector. The names are shown
 instead of numbers at these times on the time axis and color bar.}
+
+\item{group_label}{Heading for the groups in the PCA legend. Defaults to
+\code{"Group"}.}
 
 \item{element_id}{Optional HTML element ID.}
 }

@@ -52,8 +52,8 @@ test_that("run_pca is deterministic", {
 # ── build_pca_data ──
 
 pca_points <- function(d, groups) {
-    names(groups) <- d$subjects
-    phylotime:::build_pca_data(d, groups, phylotime:::run_pca(d$mat))
+    d$group <- groups[match(d$subject, d$subjects)]
+    phylotime:::build_pca_data(d, phylotime:::run_pca(d$mat))
 }
 
 test_that("build_pca_data has one point per record", {

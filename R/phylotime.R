@@ -55,8 +55,9 @@ check_inputs <- function(x, taxonomy, subject_id, timepoint, group) {
 #' @param timepoint Numeric vector of sampling times, one per row of
 #'   \code{x}. Subjects may be sampled at different times. Use
 #'   \code{\link{time_from_labels}} to convert labels such as \code{"Day4"}.
-#' @param group Optional character vector of group labels, one per row of
-#'   \code{x}.
+#' @param group Optional vector of group labels, one per row of \code{x},
+#'   shown as point shapes on the PCA. A subject's group may change over time,
+#'   such as a treatment phase.
 #' @param color Color mode for linking the PCA and timesearcher.
 #'   \code{NULL} (default) uses the original gray-line behavior.
 #'   \code{"scatter brush"} assigns a distinct color to each PCA brush box and
@@ -72,6 +73,8 @@ check_inputs <- function(x, taxonomy, subject_id, timepoint, group) {
 #'   \code{"Time"}.
 #' @param time_breaks Optional named numeric vector. The names are shown
 #'   instead of numbers at these times on the time axis and color bar.
+#' @param group_label Heading for the groups in the PCA legend. Defaults to
+#'   \code{"Group"}.
 #' @param element_id Optional HTML element ID.
 #' @details
 #' Samples that share a subject and time are averaged. Only measured samples
@@ -121,6 +124,7 @@ phylotime <- function(
     tree_height = 200,
     time_label = "Time",
     time_breaks = NULL,
+    group_label = "Group",
     element_id = NULL
 ) {
     if (is.null(palette)) {
@@ -156,15 +160,8 @@ phylotime <- function(
     subject_id <- as.character(subject_id)
     subjects <- unique(subject_id)
 
-    if (!is.null(group)) {
-        subj_group <- group[match(subjects, subject_id)]
-    } else {
-        subj_group <- rep("all", length(subjects))
-    }
-
-    names(subj_group) <- subjects
-
-    samples <- build_samples(x, subject_id, timepoint)
+    if (is.null(group)) group <- rep("all", nrow(x))
+    samples <- build_samples(x, subject_id, timepoint, group)
 
     # Build tree from either a phylo object or a taxonomy matrix
     if (inherits(taxonomy, "phylo")) {
@@ -174,9 +171,18 @@ phylotime <- function(
     }
 
     pca_result <- run_pca(samples$mat)
-    pca_data <- build_pca_data(samples, subj_group, pca_result)
+    pca_data <- build_pca_data(samples, pca_result)
 
-    group_info <- split(subjects, unname(subj_group))
+    # Subjects by cohort, used in the PCA title. Groups that change over time
+    # are not cohorts, so none are listed.
+    changes <- any(tapply(
+        samples$group, samples$subject, function(g) length(unique(g)) > 1
+    ))
+    group_info <- if (changes) {
+        structure(list(), names = character(0))
+    } else {
+        split(subjects, group[match(subjects, subject_id)])
+    }
 
     # Compute a default height that fits the layout:
     #   Left column: tree SVG + PCA SVG stacked vertically
@@ -207,7 +213,8 @@ phylotime <- function(
             opts = list(
                 tree_width = tree_width,
                 tree_height = tree_height,
-                time_label = time_label
+                time_label = time_label,
+                group_label = group_label
             )
         ),
         width = width,
