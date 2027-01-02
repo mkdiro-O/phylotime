@@ -16,14 +16,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/mkdiro-O/phylotime/blob/HEAD/DESCRIPTION)
 
-Sankaran K, Kuo M, Kodikara S, Mao J (2026). *phylotime: Interactive
-Longitudinal Microbiome Visualization*. R package version 0.0.1,
+Sankaran K, Kuo M, Kodikara S, Mao J (2027). *phylotime: Interactive
+Longitudinal Microbiome Visualization*. R package version 0.1.0,
 <https://github.com/mkdiro-O/phylotime>.
 
     @Manual{,
       title = {phylotime: Interactive Longitudinal Microbiome Visualization},
       author = {Kris Sankaran and Megan Kuo and Saritha Kodikara and Jiadong Mao},
-      year = {2026},
-      note = {R package version 0.0.1},
+      year = {2027},
+      note = {R package version 0.1.0},
       url = {https://github.com/mkdiro-O/phylotime},
     }

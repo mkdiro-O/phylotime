@@ -12,7 +12,7 @@ knitr::opts_chunk$set(
     collapse = TRUE,
     comment = "#>",
     message = FALSE,
-    eval = requireNamespace("LUPINE", quietly = TRUE)
+    eval = requireNamespace("zen4R", quietly = TRUE)
 )
 ```
 
@@ -25,7 +25,7 @@ or a normal diet, and fecal samples were collected on days 0, 1, 4, and 7.
 Illumina MiSeq was used to generate 16S rRNA sequencing data, which were
 processed with QIIME 1.9.0. We use the preprocessed dataset from Kodikara and
 Lê Cao (2025), which keeps the 46 mice (23 per diet) sampled at all four
-timepoints and is available through the
+timepoints. The dataset can be accessed through the GitHub repository of the
 [`LUPINE` R package](https://github.com/SarithaKodikara/LUPINE).
 
 Here, we use phylotime to build a longitudinal visualization of this dataset.
@@ -36,19 +36,21 @@ tracks how individual taxa change abundance over the seven-day study period.
 
 ```{r setup}
 library(phylotime)
-library(LUPINE)
 library(dplyr)
 library(stringr)
+library(zen4R)      # download from zenodo link
 ```
 
 # Data Loading
 
-The HFHS dataset is stored in the LUPINE package as `HFHSdata`. It contains
-separate 3D OTU count arrays (mice × OTUs × days) for the HFHS and normal diet
-groups, along with taxonomic annotations.
+The HFHS dataset is stored in the LUPINE package as `HFHSdata`, and the same
+data are available on Zenodo. We download it from there. It contains separate
+3D OTU count arrays (mice × OTUs × days) for the HFHS and normal diet groups,
+along with taxonomic annotations.
 
 ```{r data}
-data(HFHSdata)
+download_zenodo("10.5281/zenodo.18791960", tempdir(), quiet = TRUE)
+HFHSdata <- readRDS(file.path(tempdir(), "HFHS-data.rds"))
 hfhs   <- HFHSdata$OTUdata_HFHS
 normal <- HFHSdata$OTUdata_Normal
 taxa   <- HFHSdata$filtered_taxonomy

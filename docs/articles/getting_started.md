@@ -11,8 +11,9 @@ differs between groups.
 The main function,
 [`phylotime()`](https://mkdiro-o.github.io/phylotime/reference/phylotime.md),
 takes a table of abundances, a taxonomy table, and vectors identifying
-subjects and timepoints. An optional group variable splits subjects into
-cohorts (e.g., treatment vs control) for comparison.
+subjects and sampling times. Times are numbers, and subjects do not need
+to be sampled at the same ones. An optional group variable splits
+subjects into cohorts (e.g., treatment vs control) for comparison.
 
 ## Installation
 
@@ -26,8 +27,8 @@ remotes::install_github("mkdiro-O/phylotime")
 ## Quick Start
 
 The block below applies phylotime to a small random dataset. Hover over
-a tree node and press Space to display its average abundance over time,
-and brush subjects on the PCA scatter plot to filter the time series.
+a tree node to plot its average abundance over time and press Space to
+lock it. Brush the PCA to select subjects.
 
 ``` r
 
@@ -48,38 +49,69 @@ taxonomy <- matrix(
 
 phylotime(x, taxonomy,
     subject_id = rep(c("S1", "S2", "S3"), 2),
-    timepoint  = rep(c("T1", "T2"), each = 3),
+    timepoint  = time_from_labels(rep(c("T1", "T2"), each = 3)),
     group      = rep(c("A", "B", "A"), 2)
+)
+```
+
+## Sampling Times
+
+`timepoint` is numeric.
+[`time_from_labels()`](https://mkdiro-o.github.io/phylotime/reference/time_from_labels.md)
+converts labels: it reads the number in `"Day4"`, or takes the order or
+values you give it.
+
+``` r
+
+time_from_labels(c("Day0", "Day4", "Day7"))
+#> [1] 0 4 7
+time_from_labels(c("Post", "Pre"), levels = c("Pre", "Post"))
+#> [1] 2 1
+time_from_labels(c("Post", "Pre"), levels = c(Pre = 0, Post = 30))
+#> [1] 30  0
+```
+
+Subjects can have their own sampling times and different numbers of
+visits. Only measured samples are drawn. `time_breaks` optionally names
+particular times on the time axis and color bar.
+
+``` r
+
+phylotime(x, taxonomy,
+    subject_id  = c("S1", "S1", "S1", "S2", "S2", "S3"),
+    timepoint   = c(0, 2, 9, 1, 7, 4),
+    time_breaks = c(Start = 0, "Week 1" = 7),
+    time_label  = "Day"
 )
 ```
 
 ## Interacting with the Visualization
 
-- **Tree.** Hovering over a node shows its name. Press **Space** to lock
-  the hovered node and plot its abundance in the time series; press
-  Space again to unlock it. Click a node to collapse or expand its
+- **Tree.** Hover over a node to show its name and time series. Press
+  **Space** to lock or unlock it. Click a node to collapse or expand its
   subtree, and press **Esc** to freeze the hover highlight. To find a
-  taxon by name, start typing in the search box and pick one of the
-  suggested names; the matching branch is highlighted in the tree.
+  taxon, type in the search box and pick a suggested name; its branch is
+  highlighted.
 - **PCA.** Drag a rectangle to select subjects; the time series then
   shows only those subjects. Drawing another rectangle adds to the
   selection, existing rectangles can be moved or resized, the × button
   removes one, and *Clear brushes* removes them all.
-- **Time series.** Hover over a line to see which subject it belongs to.
+- **Time series.** Hover near a point to see which subject it belongs
+  to.
 
 The `color` argument switches between linking styles:
 
-- `NULL` (default) — PCA points are colored by timepoint and time series
-  lines are gray.
-- `"timepoint"` — as the default, but time series dots are also colored
-  by timepoint.
-- `"scatter brush"` — each PCA rectangle gets its own color, and the
+- `NULL` (default): PCA points are colored by time on a continuous scale
+  and time series lines are gray.
+- `"timepoint"`: as the default, but time series dots are also colored
+  by time.
+- `"scatter brush"`: each PCA rectangle gets its own color, and the
   selected subjects’ lines take that color.
-- `"tree"` — each Space press locks the hovered node in a new color, so
-  several taxa can be overlaid in the time series.
+- `"tree"`: each locked node gets a new color, so that taxa can be
+  compared. The hovered node is previewed beside them.
 
-In the `"scatter brush"` and `"tree"` modes the time series stays empty
-until you brush the PCA.
+In every mode, the time series shows all subjects until you brush the
+PCA.
 
 ## Vignettes
 
@@ -89,16 +121,15 @@ each illustrating a different experimental design and time axis.
 ### [HFHS Diet and the Mouse Microbiome](https://mkdiro-o.github.io/phylotime/articles/hfhs.md)
 
 Analyzes 16S rRNA data from 46 mice on either normal or high-fat,
-high-sugar (HFHS) diets across four timepoints (days 0, 1, 4, and 7).
-The PCA and time series panels highlight the divergence between diet
-groups over time.
+high-sugar (HFHS) diets on days 0, 1, 4, and 7. The PCA and time series
+panels highlight the divergence between diet groups over time.
 
 ### [Antibiotic Treatment and Recovery](https://mkdiro-o.github.io/phylotime/articles/abt.md)
 
-Tracks the gut microbiome of three subjects through seven treatment
-phases, including two antibiotic courses and recovery periods. The
-visualization reveals how microbial composition shifts during treatment
-and partially recovers afterward.
+Tracks the gut microbiome of three subjects over about 50 samples each,
+through two antibiotic courses and recovery periods. The visualization
+reveals how microbial composition shifts during treatment and partially
+recovers afterward.
 
 ## Function Reference
 
@@ -110,9 +141,11 @@ accepts the following arguments:
   `colnames(x)`, or an `ape` `phylo` tree whose tip labels match
   `colnames(x)`.
 - `subject_id` — Character vector of subject IDs, one per row of `x`.
-- `timepoint` — Character vector of timepoint labels, one per row of
-  `x`.
-- `group` — Optional character vector of group labels.
+- `timepoint` — Numeric vector of sampling times, one per row of `x`.
+- `group` — Optional vector of group labels, one per row, shown as point
+  shapes on the PCA. A subject’s group may change over time.
+- `group_label` — Heading for the groups in the legend (default
+  `"Group"`).
 - `color` — Linking style: `NULL`, `"timepoint"`, `"scatter brush"`, or
   `"tree"` (see above).
 - `palette` — Optional color palette for the tree visualization.
@@ -120,6 +153,7 @@ accepts the following arguments:
 - `tree_width`, `tree_height` — Dimensions of the tree panel (default
   350 × 200).
 - `time_label` — Label for the time axis (default `"Time"`).
+- `time_breaks` — Optional named numeric vector of times to label.
 
 A few things to check before calling
 [`phylotime()`](https://mkdiro-o.github.io/phylotime/reference/phylotime.md):
@@ -127,13 +161,8 @@ A few things to check before calling
 - **Normalize counts.** `x` is used as given. Because sequencing depth
   varies between samples, convert counts to relative abundances (e.g.,
   `x / rowSums(x)`) so that abundances are comparable.
-- **Sample every subject at every timepoint.** Samples that share a
-  subject and timepoint are averaged, but missing subject-timepoint
-  combinations are filled with zeros. They appear as drops to zero in
-  the time series and as extra points in the PCA, so remove such
-  subjects or timepoints first.
-- **Order the timepoints.** Timepoints are shown in the order they first
-  appear in `timepoint`, so sort the samples by time first.
+- **Replicates are averaged.** Samples that share a subject and time are
+  averaged into one point.
 - **Filter rare taxa for large datasets.** With thousands of taxa the
   tree is too crowded to select individual branches. The antibiotic
   vignette shows how to keep only the more abundant taxa.
@@ -159,7 +188,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] phylotime_0.0.1  BiocStyle_2.38.0
+#> [1] phylotime_0.1.0  BiocStyle_2.38.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] cli_3.6.6           knitr_1.51          rlang_1.2.0        

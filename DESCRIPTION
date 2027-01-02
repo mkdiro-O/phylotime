@@ -28,13 +28,11 @@ Suggests:
     BiocStyle,
     dplyr,
     knitr,
-    LUPINE,
     phyloseq,
     rmarkdown,
     stringr,
-    testthat (>= 3.0.0)
-Remotes:
-    SarithaKodikara/LUPINE
+    testthat (>= 3.0.0),
+    zen4R
 biocViews: Software, Microbiome, Visualization
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

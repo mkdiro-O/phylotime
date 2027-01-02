@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phylotime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,11 +41,27 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0" id="phylotime-010">phylotime 0.1.0<a class="anchor" aria-label="anchor" href="#phylotime-010"></a></h2>
+<ul><li>
+<strong>Breaking:</strong> <code>timepoint</code> must now be numeric. Convert text labels with the new <code><a href="../reference/time_from_labels.html">time_from_labels()</a></code>.</li>
+<li>Subjects may be sampled at different times. Missing visits are no longer filled with zeros; the tree, PCA, and time series use measured samples only.</li>
+<li>The time axis is proportional to time, lines are straight between visits, and hovering selects the nearest measured point.</li>
+<li>Time is colored on a continuous (viridis) scale. PCA shapes show group only.</li>
+<li>
+<code>group</code> may change over time within a subject, such as a treatment phase. Previously only each subject’s first value was used. The new <code>group_label</code> argument names the groups in the legend.</li>
+<li>Time-series points use the same group shapes as the PCA.</li>
+<li>Hovering over the tree now plots each node’s time series as the mouse moves. Space locks a node so that it stays. With <code>color = "tree"</code>, the hovered node is previewed beside the locked ones.</li>
+<li>With <code>color = "tree"</code> and <code>"scatter brush"</code>, the time series shows all subjects until the PCA is brushed, instead of staying empty.</li>
+<li>New <code>time_breaks</code> argument names times on the axis and color bar.</li>
+<li>The bundled tree code is updated to a newer <code>phylobar-js</code>, which includes a fix to the tree legend.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.1" id="phylotime-001">phylotime 0.0.1<a class="anchor" aria-label="anchor" href="#phylotime-001"></a></h2>
 <ul><li>Initial release. <code><a href="../reference/phylotime.html">phylotime()</a></code> links a taxonomy (or <code>phylo</code>) tree, a PCA scatter plot, and a time series of abundances for longitudinal microbiome data, with four <code>color</code> modes: default, <code>"timepoint"</code>, <code>"scatter brush"</code>, and <code>"tree"</code>.</li>
 <li>Vignettes: Getting Started, a high-fat high-sugar diet study in mice (HFHS), and a study of antibiotic treatment and recovery in the human gut (abt).</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

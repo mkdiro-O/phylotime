@@ -14,7 +14,9 @@ HTMLWidgets.widget({
         var treeData = x.tree_data;
         var pcaData = x.pca_data;
         var subjects = x.subjects;
-        var timeLabels = x.time_labels;
+        var samples = x.samples;
+        var timeRange = x.time_range;
+        var timeBreaks = x.time_breaks || null;
         var groups = x.groups;
         var palette = x.palette;
         var opts = x.opts;
@@ -26,8 +28,6 @@ HTMLWidgets.widget({
 
         // subject→color map for scatter-brush mode
         var subjectColorMap = null;
-        // tracks whether the PCA brush has been used
-        var pcaBrushed = false;
 
         // ─── Build DOM ───
         // Layout: left column = tree + PCA, right column = timesearcher
@@ -85,56 +85,38 @@ HTMLWidgets.widget({
 
         // ─── State ───
         var selectedNodeValues = null, selectedNodeName = null;
-        var hoveredValue = null, hoveredName = null, locked = false;
+        var hoveredName = null, locked = false;
         var isTreeMode = colorMode === "tree";
 
         // ─── Timesearcher ───
         var tsChart = phylotime.create_abundance_timesearcher({
           container: tsContainer,
-          allSubjects: allSubjects,
-          days: timeLabels,
+          samples: samples,
+          timeRange: timeRange,
+          timeBreaks: timeBreaks,
           timeLabel: opts.time_label || "Time",
           colorMode: colorMode
         });
 
-        function updateTS() {
-          // In scatter brush or tree mode, wait for PCA brush before showing
-          if ((colorMode === "scatter brush" || colorMode === "tree") && !pcaBrushed) {
-            tsChart.clear();
-            tsStatus.innerHTML = selectedNodeName
-              ? "Selected node: <strong>" + selectedNodeName +
-                "</strong> &middot; Brush the PCA to select subjects"
-              : "Selected node: <em>(none)</em>";
-            return;
-          }
-          tsChart.update(selectedNodeValues, selectedNodeName, selectedSubjects, subjectColorMap);
-          tsStatus.innerHTML = selectedNodeName
-            ? "Selected node: <strong>" + selectedNodeName +
-              "</strong> &middot; " + selectedSubjects.length + " subjects"
+        function setStatus(names, hint) {
+          tsStatus.innerHTML = names.length > 0
+            ? "Selected node" + (names.length > 1 ? "s" : "") + ": <strong>" +
+              names.join(", ") + "</strong> &middot; " +
+              selectedSubjects.length + " subjects" + (hint ? " &middot; " + hint : "")
             : "Selected node: <em>(none)</em>";
         }
 
-        function updateTSMulti(lockedNodes) {
-          // In tree mode, wait for PCA brush before showing
-          if (!pcaBrushed) {
-            tsChart.clear();
-            if (lockedNodes.length > 0) {
-              var names = lockedNodes.map(function(n) { return n.name; });
-              tsStatus.innerHTML = "Selected nodes: <strong>" + names.join(", ") +
-                "</strong> &middot; Brush the PCA to select subjects";
-            } else {
-              tsStatus.innerHTML = "Selected node: <em>(none)</em>";
-            }
-            return;
-          }
-          tsChart.update_multi(lockedNodes, selectedSubjects);
-          if (lockedNodes.length > 0) {
-            var names = lockedNodes.map(function(n) { return n.name; });
-            tsStatus.innerHTML = "Selected nodes: <strong>" + names.join(", ") +
-              "</strong> &middot; " + selectedSubjects.length + " subjects";
-          } else {
-            tsStatus.innerHTML = "Selected node: <em>(none)</em>";
-          }
+        function updateTS() {
+          tsChart.update(selectedNodeValues, selectedNodeName, selectedSubjects, subjectColorMap);
+          setStatus(selectedNodeName ? [selectedNodeName] : [],
+                    locked ? "" : "Space to lock");
+        }
+
+        // Tree mode: locked nodes, then the hovered node if it isn't locked.
+        function updateTSMulti(nodes) {
+          tsChart.update_multi(nodes, selectedSubjects);
+          setStatus(nodes.map(function(n) { return n.name; }),
+                    nodes.every(function(n) { return n.locked; }) ? "" : "Space to lock");
         }
 
         // ─── Tree ───
@@ -148,9 +130,7 @@ HTMLWidgets.widget({
             onHover: function(value, name) {
               hoverLabel.textContent = name || "\u00A0";
             },
-            onLockedChange: function(lockedNodes) {
-              updateTSMulti(lockedNodes);
-            }
+            onNodesChange: updateTSMulti
           });
         } else {
           treeCtrl = phylotime.init_tree(phylobarDiv, treeData, {
@@ -159,22 +139,25 @@ HTMLWidgets.widget({
             tx: 10, ty: 30,
             palette: palette,
             onHover: function(value, name) {
-              hoveredValue = value;
               hoveredName = name;
               hoverLabel.textContent = name || "\u00A0";
+              // Off the tree, keep the last node so the chart can be explored.
+              if (!name) return;
+              selectedNodeValues = value;
+              selectedNodeName = name;
+              updateTS();
             },
             onLockToggle: function() {
               if (!locked && hoveredName) {
                 locked = true;
                 treeCtrl.set_locked(true);
                 hoverLabel.textContent = "\uD83D\uDD12 " + hoveredName;
-                selectedNodeValues = hoveredValue;
-                selectedNodeName = hoveredName;
                 updateTS();
               } else if (locked) {
                 locked = false;
                 treeCtrl.set_locked(false);
                 if (hoveredName) hoverLabel.textContent = hoveredName;
+                updateTS();
               }
             }
           });
@@ -203,20 +186,20 @@ HTMLWidgets.widget({
           allSubjects: allSubjects,
           title: pcaTitle,
           timeLabel: opts.time_label || "Time",
+          groupLabel: opts.group_label || "Group",
+          timeRange: timeRange,
+          timeBreaks: timeBreaks,
           colorMode: colorMode,
           outputEl: pcaSelected,
           clearButton: pcaClearBtn,
           onSubjectsChange: function(subjects, colorMap) {
             // An empty selection (brushes cleared or deleted) means no filter:
-            // show every subject again, or in scatter brush / tree mode go
-            // back to waiting for a brush.
+            // show every subject again.
             var empty = subjects.length === 0;
             selectedSubjects = empty ? allSubjects.slice() : subjects;
             subjectColorMap = empty ? null : (colorMap || null);
-            pcaBrushed = !empty;
             if (isTreeMode) {
-              var lockedNodes = treeCtrl.get_locked_nodes ? treeCtrl.get_locked_nodes() : [];
-              updateTSMulti(lockedNodes);
+              updateTSMulti(treeCtrl.get_nodes());
             } else {
               updateTS();
             }

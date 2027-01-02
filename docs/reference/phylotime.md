@@ -20,6 +20,8 @@ phylotime(
   tree_width = 350,
   tree_height = 200,
   time_label = "Time",
+  time_breaks = NULL,
+  group_label = "Group",
   element_id = NULL
 )
 ```
@@ -51,11 +53,16 @@ phylotime(
 
 - timepoint:
 
-  Character vector of timepoint labels, one per row of `x`.
+  Numeric vector of sampling times, one per row of `x`. Subjects may be
+  sampled at different times. Use
+  [`time_from_labels`](https://mkdiro-o.github.io/phylotime/reference/time_from_labels.md)
+  to convert labels such as `"Day4"`.
 
 - group:
 
-  Optional character vector of group labels, one per row of `x`.
+  Optional vector of group labels, one per row of `x`, shown as point
+  shapes in the PCA and time series. A subject's group may change over
+  time, such as a treatment phase.
 
 - color:
 
@@ -89,6 +96,15 @@ phylotime(
 
   Label for the time axis in the PCA legend. Defaults to `"Time"`.
 
+- time_breaks:
+
+  Optional named numeric vector. The names are shown instead of numbers
+  at these times on the time axis and color bar.
+
+- group_label:
+
+  Heading for the groups in the PCA legend. Defaults to `"Group"`.
+
 - element_id:
 
   Optional HTML element ID.
@@ -99,15 +115,9 @@ An `htmlwidget` object.
 
 ## Details
 
-Samples that share a subject and timepoint are averaged. Timepoints are
-shown in the order they first appear in `timepoint`, so sort the samples
-by time (or make sure the earliest timepoint comes first) before calling
-`phylotime()`.
-
-Every subject should be sampled at every timepoint. Missing
-subject-timepoint combinations are filled with zeros, so they appear as
-drops to zero in the time series and as extra points in the PCA. Remove
-such subjects or timepoints beforehand.
+Samples that share a subject and time are averaged. Only measured
+samples are shown: each subject's line joins its own sampling times, and
+the PCA has one point per subject and time.
 
 `x` is used as given. Because sequencing depth usually varies between
 samples, convert counts to relative abundances (e.g., `x / rowSums(x)`)
@@ -125,7 +135,7 @@ taxonomy <- matrix(c(rep("Bacteria", 10), rep("Firmicutes", 10)),
                    c("Kingdom", "Phylum")))
 phylotime(x, taxonomy,
   subject_id = c("S1", "S1", "S2", "S2"),
-  timepoint = c("T1", "T2", "T1", "T2")
+  timepoint = c(0, 7, 0, 10)
 )
 
 # Using a phylo tree (requires ape)
@@ -134,7 +144,7 @@ tree <- rtree(10)
 x <- matrix(rpois(40, 5), nrow = 4, dimnames = list(NULL, tree$tip.label))
 phylotime(x, tree,
   subject_id = c("S1", "S1", "S2", "S2"),
-  timepoint = c("T1", "T2", "T1", "T2")
+  timepoint = time_from_labels(c("Day0", "Day7", "Day0", "Day7"))
 )
 } # }
 ```

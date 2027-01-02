@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phylotime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,8 +56,8 @@
 
 
 
-<script src="getting_started_files/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="getting_started_files/d3-7.8.5/d3.v7.min.js"></script><link href="getting_started_files/phylotime-lib-0.0.1/phylotime.css" rel="stylesheet">
-<script src="getting_started_files/phylotime-lib-0.0.1/phylotime-R.min.js"></script><script src="getting_started_files/phylotime-binding-0.0.1/phylotime.js"></script><div class="row">
+<script src="getting_started_files/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="getting_started_files/d3-7.8.5/d3.v7.min.js"></script><link href="getting_started_files/phylotime-lib-0.1.0/phylotime.css" rel="stylesheet">
+<script src="getting_started_files/phylotime-lib-0.1.0/phylotime-R.min.js"></script><script src="getting_started_files/phylotime-binding-0.1.0/phylotime.js"></script><div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Getting Started</h1>
@@ -79,8 +79,9 @@ line plot — to help identify taxa whose abundance changes over time or
 differs between groups.</p>
 <p>The main function, <code><a href="../reference/phylotime.html">phylotime()</a></code>, takes a table of
 abundances, a taxonomy table, and vectors identifying subjects and
-timepoints. An optional group variable splits subjects into cohorts
-(e.g., treatment vs control) for comparison.</p>
+sampling times. Times are numbers, and subjects do not need to be
+sampled at the same ones. An optional group variable splits subjects
+into cohorts (e.g., treatment vs control) for comparison.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -93,9 +94,8 @@ timepoints. An optional group variable splits subjects into cohorts
 <h2 id="quick-start">Quick Start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
 <p>The block below applies phylotime to a small random dataset. Hover
-over a tree node and press Space to display its average abundance over
-time, and brush subjects on the PCA scatter plot to filter the time
-series.</p>
+over a tree node to plot its average abundance over time and press Space
+to lock it. Brush the PCA to select subjects.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/mkdiro-O/phylotime" class="external-link">phylotime</a></span><span class="op">)</span></span>
 <span></span>
@@ -114,50 +114,74 @@ series.</p>
 <span></span>
 <span><span class="fu"><a href="../reference/phylotime.html">phylotime</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">taxonomy</span>,</span>
 <span>    subject_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"S1"</span>, <span class="st">"S2"</span>, <span class="st">"S3"</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    timepoint  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"T1"</span>, <span class="st">"T2"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
+<span>    timepoint  <span class="op">=</span> <span class="fu"><a href="../reference/time_from_labels.html">time_from_labels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"T1"</span>, <span class="st">"T2"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    group      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"A"</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:100%;height:696px;" class="phylotime html-widget"></div>
-<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"tree_data":{"name":"Bacteria","display_name":"Bacteria","children":[{"name":"Firmicutes","display_name":"Firmicutes","children":[{"name":"Bacteria/Firmicutes/Class1","display_name":"Class1","children":[{"name":"OTU1","value":[14,12,8,11,11,9],"summary":65,"display_name":"OTU1"}],"summary":65,"value":[14,12,8,11,11,9]},{"name":"Bacteria/Firmicutes/Class2","display_name":"Class2","children":[{"name":"OTU3","value":[5,12,14,11,13,13],"summary":68,"display_name":"OTU3"}],"summary":68,"value":[5,12,14,11,13,13]},{"name":"Bacteria/Firmicutes/Class3","display_name":"Class3","children":[{"name":"OTU5","value":[8,6,12,11,12,12],"summary":61,"display_name":"OTU5"}],"summary":61,"value":[8,6,12,11,12,12]},{"name":"Bacteria/Firmicutes/Class4","display_name":"Class4","children":[{"name":"OTU7","value":[7,10,8,10,14,7],"summary":56,"display_name":"OTU7"}],"summary":56,"value":[7,10,8,10,14,7]},{"name":"Bacteria/Firmicutes/Class5","display_name":"Class5","children":[{"name":"OTU9","value":[13,9,9,15,10,11],"summary":67,"display_name":"OTU9"}],"summary":67,"value":[13,9,9,15,10,11]}],"summary":317,"value":[47,49,51,58,60,52]},{"name":"Bacteroidetes","display_name":"Bacteroidetes","children":[{"name":"Bacteria/Bacteroidetes/Class1","display_name":"Class1","children":[{"name":"OTU2","value":[14,9,9,14,16,17],"summary":79,"display_name":"OTU2"}],"summary":79,"value":[14,9,9,14,16,17]},{"name":"Bacteria/Bacteroidetes/Class2","display_name":"Class2","children":[{"name":"OTU4","value":[7,15,9,11,4,10],"summary":56,"display_name":"OTU4"}],"summary":56,"value":[7,15,9,11,4,10]},{"name":"Bacteria/Bacteroidetes/Class3","display_name":"Class3","children":[{"name":"OTU6","value":[13,19,8,19,11,12],"summary":82,"display_name":"OTU6"}],"summary":82,"value":[13,19,8,19,11,12]},{"name":"Bacteria/Bacteroidetes/Class4","display_name":"Class4","children":[{"name":"OTU8","value":[14,10,12,12,10,10],"summary":68,"display_name":"OTU8"}],"summary":68,"value":[14,10,12,12,10,10]},{"name":"Bacteria/Bacteroidetes/Class5","display_name":"Class5","children":[{"name":"OTU10","value":[10,6,14,6,10,12],"summary":58,"display_name":"OTU10"}],"summary":58,"value":[10,6,14,6,10,12]}],"summary":343,"value":[58,59,52,62,51,61]}],"summary":660,"value":[105,108,103,120,111,113]},"pca_data":{"var_explained":{"PC1":38.65,"PC2":26.27},"points":{"sample_id":["S1_T1","S2_T1","S3_T1","S1_T2","S2_T2","S3_T2"],"x":[2.0448,-2.3018,-1.5197,1.7773,1.4788,-1.4794],"y":[-2.4194,0.096,-0.165,2.6868,-0.0512,-0.1471],"subject":["S1","S2","S3","S1","S2","S3"],"timepoint":["T1","T1","T1","T2","T2","T2"],"group":["A","B","A","A","B","A"]}},"subjects":["S1","S2","S3"],"time_labels":["T1","T2"],"groups":{"A":["S1","S3"],"B":"S2"},"palette":["#9c7bbaff","#6eb8acff","#ce7b7bff","#7b9cc4ff","#c47ba0ff","#e1d07eff"],"color_mode":null,"opts":{"tree_width":350,"tree_height":200,"time_label":"Time"}},"evals":[],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"tree_data":{"name":"Bacteria","display_name":"Bacteria","children":[{"name":"Firmicutes","display_name":"Firmicutes","children":[{"name":"Bacteria/Firmicutes/Class1","display_name":"Class1","children":[{"name":"OTU1","value":[14,12,8,11,11,9],"summary":65,"display_name":"OTU1"}],"summary":65,"value":[14,12,8,11,11,9]},{"name":"Bacteria/Firmicutes/Class2","display_name":"Class2","children":[{"name":"OTU3","value":[5,12,14,11,13,13],"summary":68,"display_name":"OTU3"}],"summary":68,"value":[5,12,14,11,13,13]},{"name":"Bacteria/Firmicutes/Class3","display_name":"Class3","children":[{"name":"OTU5","value":[8,6,12,11,12,12],"summary":61,"display_name":"OTU5"}],"summary":61,"value":[8,6,12,11,12,12]},{"name":"Bacteria/Firmicutes/Class4","display_name":"Class4","children":[{"name":"OTU7","value":[7,10,8,10,14,7],"summary":56,"display_name":"OTU7"}],"summary":56,"value":[7,10,8,10,14,7]},{"name":"Bacteria/Firmicutes/Class5","display_name":"Class5","children":[{"name":"OTU9","value":[13,9,9,15,10,11],"summary":67,"display_name":"OTU9"}],"summary":67,"value":[13,9,9,15,10,11]}],"summary":317,"value":[47,49,51,58,60,52]},{"name":"Bacteroidetes","display_name":"Bacteroidetes","children":[{"name":"Bacteria/Bacteroidetes/Class1","display_name":"Class1","children":[{"name":"OTU2","value":[14,9,9,14,16,17],"summary":79,"display_name":"OTU2"}],"summary":79,"value":[14,9,9,14,16,17]},{"name":"Bacteria/Bacteroidetes/Class2","display_name":"Class2","children":[{"name":"OTU4","value":[7,15,9,11,4,10],"summary":56,"display_name":"OTU4"}],"summary":56,"value":[7,15,9,11,4,10]},{"name":"Bacteria/Bacteroidetes/Class3","display_name":"Class3","children":[{"name":"OTU6","value":[13,19,8,19,11,12],"summary":82,"display_name":"OTU6"}],"summary":82,"value":[13,19,8,19,11,12]},{"name":"Bacteria/Bacteroidetes/Class4","display_name":"Class4","children":[{"name":"OTU8","value":[14,10,12,12,10,10],"summary":68,"display_name":"OTU8"}],"summary":68,"value":[14,10,12,12,10,10]},{"name":"Bacteria/Bacteroidetes/Class5","display_name":"Class5","children":[{"name":"OTU10","value":[10,6,14,6,10,12],"summary":58,"display_name":"OTU10"}],"summary":58,"value":[10,6,14,6,10,12]}],"summary":343,"value":[58,59,52,62,51,61]}],"summary":660,"value":[105,108,103,120,111,113]},"pca_data":{"var_explained":{"PC1":38.65,"PC2":26.27},"points":{"sample_id":["S1_1","S1_2","S2_1","S2_2","S3_1","S3_2"],"x":[2.0448,1.7773,-2.3018,1.4788,-1.5197,-1.4794],"y":[-2.4194,2.6868,0.096,-0.0512,-0.165,-0.1471],"subject":["S1","S1","S2","S2","S3","S3"],"timepoint":[1,2,1,2,1,2],"group":["A","A","B","B","A","A"]}},"samples":{"subject":["S1","S1","S2","S2","S3","S3"],"time":[1,2,1,2,1,2],"group":["A","A","B","B","A","A"]},"subjects":["S1","S2","S3"],"time_range":[1,2],"time_breaks":null,"groups":{"A":["S1","S3"],"B":"S2"},"palette":["#9c7bbaff","#6eb8acff","#ce7b7bff","#7b9cc4ff","#c47ba0ff","#e1d07eff"],"color_mode":null,"opts":{"tree_width":350,"tree_height":200,"time_label":"Time","group_label":"Group"}},"evals":[],"jsHooks":[]}</script>
+</div>
+<div class="section level2">
+<h2 id="sampling-times">Sampling Times<a class="anchor" aria-label="anchor" href="#sampling-times"></a>
+</h2>
+<p><code>timepoint</code> is numeric. <code><a href="../reference/time_from_labels.html">time_from_labels()</a></code>
+converts labels: it reads the number in <code>"Day4"</code>, or takes
+the order or values you give it.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/time_from_labels.html">time_from_labels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Day0"</span>, <span class="st">"Day4"</span>, <span class="st">"Day7"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0 4 7</span></span>
+<span><span class="fu"><a href="../reference/time_from_labels.html">time_from_labels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Post"</span>, <span class="st">"Pre"</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Post"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2 1</span></span>
+<span><span class="fu"><a href="../reference/time_from_labels.html">time_from_labels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Post"</span>, <span class="st">"Pre"</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Pre <span class="op">=</span> <span class="fl">0</span>, Post <span class="op">=</span> <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 30  0</span></span></code></pre></div>
+<p>Subjects can have their own sampling times and different numbers of
+visits. Only measured samples are drawn. <code>time_breaks</code>
+optionally names particular times on the time axis and color bar.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phylotime.html">phylotime</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">taxonomy</span>,</span>
+<span>    subject_id  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"S1"</span>, <span class="st">"S1"</span>, <span class="st">"S1"</span>, <span class="st">"S2"</span>, <span class="st">"S2"</span>, <span class="st">"S3"</span><span class="op">)</span>,</span>
+<span>    timepoint   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">9</span>, <span class="fl">1</span>, <span class="fl">7</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>    time_breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Start <span class="op">=</span> <span class="fl">0</span>, <span class="st">"Week 1"</span> <span class="op">=</span> <span class="fl">7</span><span class="op">)</span>,</span>
+<span>    time_label  <span class="op">=</span> <span class="st">"Day"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div id="htmlwidget-e5c8c404fe174e4c81bd" style="width:100%;height:696px;" class="phylotime html-widget"></div>
+<script type="application/json" data-for="htmlwidget-e5c8c404fe174e4c81bd">{"x":{"tree_data":{"name":"Bacteria","display_name":"Bacteria","children":[{"name":"Firmicutes","display_name":"Firmicutes","children":[{"name":"Bacteria/Firmicutes/Class1","display_name":"Class1","children":[{"name":"OTU1","value":[14,8,11,12,11,9],"summary":65,"display_name":"OTU1"}],"summary":65,"value":[14,8,11,12,11,9]},{"name":"Bacteria/Firmicutes/Class2","display_name":"Class2","children":[{"name":"OTU3","value":[5,14,13,12,11,13],"summary":68,"display_name":"OTU3"}],"summary":68,"value":[5,14,13,12,11,13]},{"name":"Bacteria/Firmicutes/Class3","display_name":"Class3","children":[{"name":"OTU5","value":[8,12,12,6,11,12],"summary":61,"display_name":"OTU5"}],"summary":61,"value":[8,12,12,6,11,12]},{"name":"Bacteria/Firmicutes/Class4","display_name":"Class4","children":[{"name":"OTU7","value":[7,8,14,10,10,7],"summary":56,"display_name":"OTU7"}],"summary":56,"value":[7,8,14,10,10,7]},{"name":"Bacteria/Firmicutes/Class5","display_name":"Class5","children":[{"name":"OTU9","value":[13,9,10,9,15,11],"summary":67,"display_name":"OTU9"}],"summary":67,"value":[13,9,10,9,15,11]}],"summary":317,"value":[47,51,60,49,58,52]},{"name":"Bacteroidetes","display_name":"Bacteroidetes","children":[{"name":"Bacteria/Bacteroidetes/Class1","display_name":"Class1","children":[{"name":"OTU2","value":[14,9,16,9,14,17],"summary":79,"display_name":"OTU2"}],"summary":79,"value":[14,9,16,9,14,17]},{"name":"Bacteria/Bacteroidetes/Class2","display_name":"Class2","children":[{"name":"OTU4","value":[7,9,4,15,11,10],"summary":56,"display_name":"OTU4"}],"summary":56,"value":[7,9,4,15,11,10]},{"name":"Bacteria/Bacteroidetes/Class3","display_name":"Class3","children":[{"name":"OTU6","value":[13,8,11,19,19,12],"summary":82,"display_name":"OTU6"}],"summary":82,"value":[13,8,11,19,19,12]},{"name":"Bacteria/Bacteroidetes/Class4","display_name":"Class4","children":[{"name":"OTU8","value":[14,12,10,10,12,10],"summary":68,"display_name":"OTU8"}],"summary":68,"value":[14,12,10,10,12,10]},{"name":"Bacteria/Bacteroidetes/Class5","display_name":"Class5","children":[{"name":"OTU10","value":[10,14,10,6,6,12],"summary":58,"display_name":"OTU10"}],"summary":58,"value":[10,14,10,6,6,12]}],"summary":343,"value":[58,52,51,59,62,61]}],"summary":660,"value":[105,103,111,108,120,113]},"pca_data":{"var_explained":{"PC1":38.65,"PC2":26.27},"points":{"sample_id":["S1_0","S1_2","S1_9","S2_1","S2_7","S3_4"],"x":[2.0448,-2.3018,-1.5197,1.7773,1.4788,-1.4794],"y":[-2.4194,0.096,-0.165,2.6868,-0.0512,-0.1471],"subject":["S1","S1","S1","S2","S2","S3"],"timepoint":[0,2,9,1,7,4],"group":["all","all","all","all","all","all"]}},"samples":{"subject":["S1","S1","S1","S2","S2","S3"],"time":[0,2,9,1,7,4],"group":["all","all","all","all","all","all"]},"subjects":["S1","S2","S3"],"time_range":[0,9],"time_breaks":{"value":[0,7],"label":["Start","Week 1"]},"groups":{"all":["S1","S2","S3"]},"palette":["#9c7bbaff","#6eb8acff","#ce7b7bff","#7b9cc4ff","#c47ba0ff","#e1d07eff"],"color_mode":null,"opts":{"tree_width":350,"tree_height":200,"time_label":"Day","group_label":"Group"}},"evals":[],"jsHooks":[]}</script>
 </div>
 <div class="section level2">
 <h2 id="interacting-with-the-visualization">Interacting with the Visualization<a class="anchor" aria-label="anchor" href="#interacting-with-the-visualization"></a>
 </h2>
 <ul>
 <li>
-<strong>Tree.</strong> Hovering over a node shows its name. Press
-<strong>Space</strong> to lock the hovered node and plot its abundance
-in the time series; press Space again to unlock it. Click a node to
-collapse or expand its subtree, and press <strong>Esc</strong> to freeze
-the hover highlight. To find a taxon by name, start typing in the search
-box and pick one of the suggested names; the matching branch is
-highlighted in the tree.</li>
+<strong>Tree.</strong> Hover over a node to show its name and time
+series. Press <strong>Space</strong> to lock or unlock it. Click a node
+to collapse or expand its subtree, and press <strong>Esc</strong> to
+freeze the hover highlight. To find a taxon, type in the search box and
+pick a suggested name; its branch is highlighted.</li>
 <li>
 <strong>PCA.</strong> Drag a rectangle to select subjects; the time
 series then shows only those subjects. Drawing another rectangle adds to
 the selection, existing rectangles can be moved or resized, the × button
 removes one, and <em>Clear brushes</em> removes them all.</li>
 <li>
-<strong>Time series.</strong> Hover over a line to see which subject
-it belongs to.</li>
+<strong>Time series.</strong> Hover near a point to see which
+subject it belongs to.</li>
 </ul>
 <p>The <code>color</code> argument switches between linking styles:</p>
 <ul>
 <li>
-<code>NULL</code> (default) — PCA points are colored by timepoint
-and time series lines are gray.</li>
+<code>NULL</code> (default): PCA points are colored by time on a
+continuous scale and time series lines are gray.</li>
 <li>
-<code>"timepoint"</code> — as the default, but time series dots are
-also colored by timepoint.</li>
+<code>"timepoint"</code>: as the default, but time series dots are
+also colored by time.</li>
 <li>
-<code>"scatter brush"</code> — each PCA rectangle gets its own
-color, and the selected subjects’ lines take that color.</li>
+<code>"scatter brush"</code>: each PCA rectangle gets its own color,
+and the selected subjects’ lines take that color.</li>
 <li>
-<code>"tree"</code> — each Space press locks the hovered node in a
-new color, so several taxa can be overlaid in the time series.</li>
+<code>"tree"</code>: each locked node gets a new color, so that taxa
+can be compared. The hovered node is previewed beside them.</li>
 </ul>
-<p>In the <code>"scatter brush"</code> and <code>"tree"</code> modes the
-time series stays empty until you brush the PCA.</p>
+<p>In every mode, the time series shows all subjects until you brush the
+PCA.</p>
 </div>
 <div class="section level2">
 <h2 id="vignettes">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes"></a>
@@ -170,16 +194,15 @@ axis.</p>
 <a href="hfhs.html">HFHS Diet and the Mouse Microbiome</a><a class="anchor" aria-label="anchor" href="#hfhs-diet-and-the-mouse-microbiome"></a>
 </h3>
 <p>Analyzes 16S rRNA data from 46 mice on either normal or high-fat,
-high-sugar (HFHS) diets across four timepoints (days 0, 1, 4, and 7).
-The PCA and time series panels highlight the divergence between diet
-groups over time.</p>
+high-sugar (HFHS) diets on days 0, 1, 4, and 7. The PCA and time series
+panels highlight the divergence between diet groups over time.</p>
 </div>
 <div class="section level3">
 <h3 id="antibiotic-treatment-and-recovery">
 <a href="abt.html">Antibiotic Treatment and Recovery</a><a class="anchor" aria-label="anchor" href="#antibiotic-treatment-and-recovery"></a>
 </h3>
-<p>Tracks the gut microbiome of three subjects through seven treatment
-phases, including two antibiotic courses and recovery periods. The
+<p>Tracks the gut microbiome of three subjects over about 50 samples
+each, through two antibiotic courses and recovery periods. The
 visualization reveals how microbial composition shifts during treatment
 and partially recovers afterward.</p>
 </div>
@@ -200,10 +223,15 @@ match <code>colnames(x)</code>, or an <code>ape</code>
 <code>subject_id</code> — Character vector of subject IDs, one per
 row of <code>x</code>.</li>
 <li>
-<code>timepoint</code> — Character vector of timepoint labels, one
-per row of <code>x</code>.</li>
+<code>timepoint</code> — Numeric vector of sampling times, one per
+row of <code>x</code>.</li>
 <li>
-<code>group</code> — Optional character vector of group labels.</li>
+<code>group</code> — Optional vector of group labels, one per row,
+shown as point shapes on the PCA. A subject’s group may change over
+time.</li>
+<li>
+<code>group_label</code> — Heading for the groups in the legend
+(default <code>"Group"</code>).</li>
 <li>
 <code>color</code> — Linking style: <code>NULL</code>,
 <code>"timepoint"</code>, <code>"scatter brush"</code>, or
@@ -220,6 +248,9 @@ the tree panel (default 350 × 200).</li>
 <li>
 <code>time_label</code> — Label for the time axis (default
 <code>"Time"</code>).</li>
+<li>
+<code>time_breaks</code> — Optional named numeric vector of times to
+label.</li>
 </ul>
 <p>A few things to check before calling <code><a href="../reference/phylotime.html">phylotime()</a></code>:</p>
 <ul>
@@ -229,21 +260,14 @@ Because sequencing depth varies between samples, convert counts to
 relative abundances (e.g., <code>x / rowSums(x)</code>) so that
 abundances are comparable.</li>
 <li>
-<strong>Sample every subject at every timepoint.</strong> Samples
-that share a subject and timepoint are averaged, but missing
-subject-timepoint combinations are filled with zeros. They appear as
-drops to zero in the time series and as extra points in the PCA, so
-remove such subjects or timepoints first.</li>
-<li>
-<strong>Order the timepoints.</strong> Timepoints are shown in the
-order they first appear in <code>timepoint</code>, so sort the samples
-by time first.</li>
+<strong>Replicates are averaged.</strong> Samples that share a
+subject and time are averaged into one point.</li>
 <li>
 <strong>Filter rare taxa for large datasets.</strong> With thousands
 of taxa the tree is too crowded to select individual branches. The
 antibiotic vignette shows how to keep only the more abundant taxa.</li>
 </ul>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.5.1 (2025-06-13)</span></span>
 <span><span class="co">#&gt; Platform: aarch64-apple-darwin20</span></span>
@@ -263,7 +287,7 @@ antibiotic vignette shows how to keep only the more abundant taxa.</li>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] phylotime_0.0.1  BiocStyle_2.38.0</span></span>
+<span><span class="co">#&gt; [1] phylotime_0.1.0  BiocStyle_2.38.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] cli_3.6.6           knitr_1.51          rlang_1.2.0        </span></span>

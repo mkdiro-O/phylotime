@@ -11,8 +11,12 @@ whose abundance changes over time or differs between groups.
 The main function,
 [`phylotime()`](https://mkdiro-o.github.io/phylotime/reference/phylotime.md),
 takes a samples × taxa abundance matrix, a taxonomy table (or a `phylo`
-tree), and vectors identifying the subject and timepoint of each sample,
-with an optional group label. The tree is drawn with
+tree), and vectors identifying the subject and sampling time of each
+sample, with an optional group label (a fixed cohort or something that
+changes over time, such as a treatment phase). Times are numeric, and
+subjects may be sampled at different times;
+[`time_from_labels()`](https://mkdiro-o.github.io/phylotime/reference/time_from_labels.md)
+converts labels such as `"Day4"`. The tree is drawn with
 [phylobar](https://github.com/mkdiro-O/phylobar).
 
 ![The HFHS vignette: the Bacteroidetes node is locked, and two PCA
@@ -68,29 +72,31 @@ taxonomy <- matrix(
 
 phylotime(x, taxonomy,
     subject_id = rep(c("S1", "S2", "S3"), 2),
-    timepoint  = rep(c("T1", "T2"), each = 3),
+    timepoint  = time_from_labels(rep(c("T1", "T2"), each = 3)),
     group      = rep(c("A", "B", "A"), 2)
 )
 ```
 
-Hover over a tree node and press Space to lock it and plot its abundance
-over time; press Space again to unlock it. Click a node to collapse or
-expand its subtree, and press Escape to freeze the hover highlight. To
-find a taxon by name, start typing in the search box and pick one of the
-suggested names; the matching branch is highlighted in the tree. Drag
-rectangles on the PCA to select subjects, and use the × button or *Clear
-brushes* to remove them.
+Hover over the tree to plot each node’s abundance over time as you move.
+Press Space to lock a node so that its series stays; press Space again
+to unlock it. The time series shows all subjects until you brush the
+PCA. Click a node to collapse or expand its subtree, and press Escape to
+freeze the hover highlight. To find a taxon by name, start typing in the
+search box and pick one of the suggested names; the matching branch is
+highlighted in the tree. Drag rectangles on the PCA to select subjects,
+and use the × button or *Clear brushes* to remove them.
 
 The `color` argument chooses how the panels are linked:
 
-- `NULL` (default): PCA points are colored by timepoint and the time
-  series lines are gray.
+- `NULL` (default): PCA points are colored by time on a continuous scale
+  and the time series lines are gray.
 - `"timepoint"`: as the default, but time series dots are also colored
-  by timepoint.
+  by time.
 - `"scatter brush"`: each PCA rectangle gets its own color, and the
   selected subjects’ lines take that color.
 - `"tree"`: each Space press locks the hovered node in a new color, so
-  several taxa can be compared in the time series.
+  several taxa can be compared in the time series. The next node you
+  hover is previewed beside them.
 
 ## Vignettes
 
@@ -98,15 +104,14 @@ The `color` argument chooses how the panels are linked:
 - **HFHS**: a high-fat high-sugar diet study in mice (Susin et
   al. 2020), comparing diet groups with `color = "scatter brush"`.
 - **abt**: repeated antibiotic treatment of the human gut microbiome
-  (Dethlefsen and Relman 2011), following three subjects through seven
-  treatment phases with `color = "timepoint"`.
+  (Dethlefsen and Relman 2011), following about 50 samples from each of
+  three subjects with `color = "timepoint"` and point shapes for the
+  treatment phase.
 
 ## Limitations
 
-- Each subject should be sampled at every timepoint. Missing
-  subject-timepoint combinations are filled with zeros, so they appear
-  as drops to zero in the time series and as extra points in the PCA.
-  Remove such subjects or timepoints before calling
+- Times must be numbers. Convert dates to numbers, such as days since
+  enrollment, before calling
   [`phylotime()`](https://mkdiro-o.github.io/phylotime/reference/phylotime.md).
 - The PCA and time series panels have fixed sizes; only the tree size
   can be set from R (`tree_width`, `tree_height`).
@@ -117,6 +122,8 @@ The `color` argument chooses how the panels are linked:
 
 - [`phylotime()`](https://mkdiro-o.github.io/phylotime/reference/phylotime.md)
   : Interactive Longitudinal Microbiome Visualization
+- [`time_from_labels()`](https://mkdiro-o.github.io/phylotime/reference/time_from_labels.md)
+  : Convert timepoint labels to numbers
 
 # Articles
 
