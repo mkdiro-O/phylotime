@@ -14,7 +14,9 @@ HTMLWidgets.widget({
         var treeData = x.tree_data;
         var pcaData = x.pca_data;
         var subjects = x.subjects;
-        var timeLabels = x.time_labels;
+        var samples = x.samples;
+        var timeRange = x.time_range;
+        var timeBreaks = x.time_breaks || null;
         var groups = x.groups;
         var palette = x.palette;
         var opts = x.opts;
@@ -91,8 +93,9 @@ HTMLWidgets.widget({
         // ─── Timesearcher ───
         var tsChart = phylotime.create_abundance_timesearcher({
           container: tsContainer,
-          allSubjects: allSubjects,
-          days: timeLabels,
+          samples: samples,
+          timeRange: timeRange,
+          timeBreaks: timeBreaks,
           timeLabel: opts.time_label || "Time",
           colorMode: colorMode
         });
@@ -203,6 +206,9 @@ HTMLWidgets.widget({
           allSubjects: allSubjects,
           title: pcaTitle,
           timeLabel: opts.time_label || "Time",
+          groupLabel: opts.group_label || "Group",
+          timeRange: timeRange,
+          timeBreaks: timeBreaks,
           colorMode: colorMode,
           outputEl: pcaSelected,
           clearButton: pcaClearBtn,

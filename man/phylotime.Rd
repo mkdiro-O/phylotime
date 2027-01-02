@@ -17,6 +17,8 @@ phylotime(
   tree_width = 350,
   tree_height = 200,
   time_label = "Time",
+  time_breaks = NULL,
+  group_label = "Group",
   element_id = NULL
 )
 }
@@ -38,11 +40,14 @@ node names in the tree; if absent, defaults are generated.
 
 \item{subject_id}{Character vector of subject IDs, one per row of \code{x}.}
 
-\item{timepoint}{Character vector of timepoint labels, one per row of
-\code{x}.}
+\item{timepoint}{Numeric vector of sampling times, one per row of
+\code{x}. Subjects may be sampled at different times. Use
+\code{\link{time_from_labels}} to convert labels such as \code{"Day4"}.}
 
-\item{group}{Optional character vector of group labels, one per row of
-\code{x}.}
+\item{group}{Optional vector of group labels, one per row of \code{x},
+shown as point shapes in the PCA and time series. A subject's group may
+change over time,
+such as a treatment phase.}
 
 \item{color}{Color mode for linking the PCA and timesearcher.
 \code{NULL} (default) uses the original gray-line behavior.
@@ -64,6 +69,12 @@ colors timesearcher lines to match.
 \item{time_label}{Label for the time axis in the PCA legend. Defaults to
 \code{"Time"}.}
 
+\item{time_breaks}{Optional named numeric vector. The names are shown
+instead of numbers at these times on the time axis and color bar.}
+
+\item{group_label}{Heading for the groups in the PCA legend. Defaults to
+\code{"Group"}.}
+
 \item{element_id}{Optional HTML element ID.}
 }
 \value{
@@ -74,15 +85,9 @@ Creates an interactive visualization combining a phylobar tree, PCA scatter
 plot, and timesearcher line plot for exploring longitudinal microbiome data.
 }
 \details{
-Samples that share a subject and timepoint are averaged. Timepoints are
-shown in the order they first appear in \code{timepoint}, so sort the
-samples by time (or make sure the earliest timepoint comes first) before
-calling \code{phylotime()}.
-
-Every subject should be sampled at every timepoint. Missing
-subject-timepoint combinations are filled with zeros, so they appear as
-drops to zero in the time series and as extra points in the PCA. Remove
-such subjects or timepoints beforehand.
+Samples that share a subject and time are averaged. Only measured samples
+are shown: each subject's line joins its own sampling times, and the PCA has
+one point per subject and time.
 
 \code{x} is used as given. Because sequencing depth usually varies between
 samples, convert counts to relative abundances (e.g.,
@@ -98,7 +103,7 @@ taxonomy <- matrix(c(rep("Bacteria", 10), rep("Firmicutes", 10)),
                    c("Kingdom", "Phylum")))
 phylotime(x, taxonomy,
   subject_id = c("S1", "S1", "S2", "S2"),
-  timepoint = c("T1", "T2", "T1", "T2")
+  timepoint = c(0, 7, 0, 10)
 )
 
 # Using a phylo tree (requires ape)
@@ -107,7 +112,7 @@ tree <- rtree(10)
 x <- matrix(rpois(40, 5), nrow = 4, dimnames = list(NULL, tree$tip.label))
 phylotime(x, tree,
   subject_id = c("S1", "S1", "S2", "S2"),
-  timepoint = c("T1", "T2", "T1", "T2")
+  timepoint = time_from_labels(c("Day0", "Day7", "Day0", "Day7"))
 )
 }
 }

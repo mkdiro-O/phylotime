@@ -23,7 +23,8 @@ a PCA scatter plot, and a timesearcher-style line plot — to help identify taxa
 whose abundance changes over time or differs between groups.
 
 The main function, `phylotime()`, takes a table of abundances, a taxonomy
-table, and vectors identifying subjects and timepoints. An optional group
+table, and vectors identifying subjects and sampling times. Times are numbers,
+and subjects do not need to be sampled at the same ones. An optional group
 variable splits subjects into cohorts (e.g., treatment vs control) for
 comparison.
 
@@ -59,8 +60,32 @@ taxonomy <- matrix(
 
 phylotime(x, taxonomy,
     subject_id = rep(c("S1", "S2", "S3"), 2),
-    timepoint  = rep(c("T1", "T2"), each = 3),
+    timepoint  = time_from_labels(rep(c("T1", "T2"), each = 3)),
     group      = rep(c("A", "B", "A"), 2)
+)
+```
+
+# Sampling Times
+
+`timepoint` is numeric. `time_from_labels()` converts labels: it reads the
+number in `"Day4"`, or takes the order or values you give it.
+
+```{r labels}
+time_from_labels(c("Day0", "Day4", "Day7"))
+time_from_labels(c("Post", "Pre"), levels = c("Pre", "Post"))
+time_from_labels(c("Post", "Pre"), levels = c(Pre = 0, Post = 30))
+```
+
+Subjects can have their own sampling times and different numbers of visits.
+Only measured samples are drawn. `time_breaks` optionally names particular
+times on the time axis and color bar.
+
+```{r unaligned}
+phylotime(x, taxonomy,
+    subject_id  = c("S1", "S1", "S1", "S2", "S2", "S3"),
+    timepoint   = c(0, 2, 9, 1, 7, 4),
+    time_breaks = c(Start = 0, "Week 1" = 7),
+    time_label  = "Day"
 )
 ```
 
@@ -76,14 +101,14 @@ phylotime(x, taxonomy,
   those subjects. Drawing another rectangle adds to the selection, existing
   rectangles can be moved or resized, the × button removes one, and
   *Clear brushes* removes them all.
-- **Time series.** Hover over a line to see which subject it belongs to.
+- **Time series.** Hover near a point to see which subject it belongs to.
 
 The `color` argument switches between linking styles:
 
-- `NULL` (default) — PCA points are colored by timepoint and time series lines
-  are gray.
+- `NULL` (default) — PCA points are colored by time on a continuous scale and
+  time series lines are gray.
 - `"timepoint"` — as the default, but time series dots are also colored by
-  timepoint.
+  time.
 - `"scatter brush"` — each PCA rectangle gets its own color, and the selected
   subjects' lines take that color.
 - `"tree"` — each Space press locks the hovered node in a new color, so several
@@ -100,13 +125,13 @@ each illustrating a different experimental design and time axis.
 ## [HFHS Diet and the Mouse Microbiome](hfhs.html)
 
 Analyzes 16S rRNA data from 46 mice on either normal or high-fat, high-sugar
-(HFHS) diets across four timepoints (days 0, 1, 4, and 7). The PCA and time
+(HFHS) diets on days 0, 1, 4, and 7. The PCA and time
 series panels highlight the divergence between diet groups over time.
 
 ## [Antibiotic Treatment and Recovery](abt.html)
 
-Tracks the gut microbiome of three subjects through seven treatment phases,
-including two antibiotic courses and recovery periods. The visualization reveals
+Tracks the gut microbiome of three subjects over about 50 samples each, through
+two antibiotic courses and recovery periods. The visualization reveals
 how microbial composition shifts during treatment and partially recovers
 afterward.
 
@@ -118,26 +143,25 @@ afterward.
 - `taxonomy` — Taxonomy table (OTUs × ranks) whose rownames match
   `colnames(x)`, or an `ape` `phylo` tree whose tip labels match `colnames(x)`.
 - `subject_id` — Character vector of subject IDs, one per row of `x`.
-- `timepoint` — Character vector of timepoint labels, one per row of `x`.
-- `group` — Optional character vector of group labels.
+- `timepoint` — Numeric vector of sampling times, one per row of `x`.
+- `group` — Optional vector of group labels, one per row, shown as point shapes
+  on the PCA. A subject's group may change over time.
+- `group_label` — Heading for the groups in the legend (default `"Group"`).
 - `color` — Linking style: `NULL`, `"timepoint"`, `"scatter brush"`, or
   `"tree"` (see above).
 - `palette` — Optional color palette for the tree visualization.
 - `width`, `height` — Widget dimensions in pixels (default: auto-sized).
 - `tree_width`, `tree_height` — Dimensions of the tree panel (default 350 × 200).
 - `time_label` — Label for the time axis (default `"Time"`).
+- `time_breaks` — Optional named numeric vector of times to label.
 
 A few things to check before calling `phylotime()`:
 
 - **Normalize counts.** `x` is used as given. Because sequencing depth varies
   between samples, convert counts to relative abundances (e.g.,
   `x / rowSums(x)`) so that abundances are comparable.
-- **Sample every subject at every timepoint.** Samples that share a subject
-  and timepoint are averaged, but missing subject-timepoint combinations are
-  filled with zeros. They appear as drops to zero in the time series and as
-  extra points in the PCA, so remove such subjects or timepoints first.
-- **Order the timepoints.** Timepoints are shown in the order they first
-  appear in `timepoint`, so sort the samples by time first.
+- **Replicates are averaged.** Samples that share a subject and time are
+  averaged into one point.
 - **Filter rare taxa for large datasets.** With thousands of taxa the tree is
   too crowded to select individual branches. The antibiotic vignette shows
   how to keep only the more abundant taxa.

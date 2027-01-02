@@ -15,6 +15,15 @@ get_leaves <- function(node) {
     unlist(lapply(node$children, get_leaves), recursive = FALSE)
 }
 
+# Records x taxa matrix from a subjects x taxa x times array
+as_records <- function(arr) {
+    mat <- do.call(rbind, lapply(seq_len(dim(arr)[3]), function(t) {
+        matrix(arr[, , t], nrow = dim(arr)[1])
+    }))
+    colnames(mat) <- dimnames(arr)[[2]]
+    mat
+}
+
 # Build a simple tree from random data with a given taxonomy shape
 build_test_tree <- function(n_otus = 4, n_subjects = 2, n_times = 2,
                             n_ranks = 3, seed = 42) {
@@ -46,7 +55,7 @@ build_test_tree <- function(n_otus = 4, n_subjects = 2, n_times = 2,
 
 test_that("tree root is named after the single broadest rank value", {
     d <- build_test_tree(n_otus = 6, n_ranks = 3)
-    tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+    tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
     expect_equal(tree$name, "Bacteria")
     expect_true(!is.null(tree$children))
 })
@@ -55,7 +64,7 @@ test_that("tree root is 'root' when multiple kingdoms exist", {
     d <- build_test_tree(n_otus = 4, n_ranks = 2)
     d$taxonomy[1:2, 1] <- "Bacteria"
     d$taxonomy[3:4, 1] <- "Archaea"
-    tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+    tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
     expect_equal(tree$name, "root")
 })
 
@@ -65,7 +74,7 @@ test_that("root summary equals total abundance for any data size", {
     for (no in c(2, 5, 20)) {
         for (ns in c(1, 3)) {
             d <- build_test_tree(n_otus = no, n_subjects = ns, seed = no + ns)
-            tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+            tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
             expect_equal(tree$summary, sum(d$arr))
         }
     }
@@ -73,7 +82,7 @@ test_that("root summary equals total abundance for any data size", {
 
 test_that("internal node value equals sum of child values", {
     d <- build_test_tree(n_otus = 6, n_ranks = 3)
-    tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+    tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
 
     # Check every internal node
     check_node <- function(node) {
@@ -91,7 +100,7 @@ test_that("internal node value equals sum of child values", {
 
 test_that("all OTU names appear in the tree", {
     d <- build_test_tree(n_otus = 8, n_ranks = 3)
-    tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+    tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
     all_names <- get_names(tree)
     otu_names <- dimnames(d$arr)[[2]]
     for (otu in otu_names) {
@@ -105,7 +114,7 @@ test_that("leaf value vectors have length = n_subjects * n_timepoints", {
         for (nt in c(1, 2, 4)) {
             d <- build_test_tree(n_otus = 3, n_subjects = ns, n_times = nt,
                                  seed = ns * 10 + nt)
-            tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+            tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
             leaves <- get_leaves(tree)
             expected_len <- ns * nt
             for (leaf in leaves) {
@@ -122,7 +131,7 @@ test_that("NAs in taxonomy are skipped without error", {
     d <- build_test_tree(n_otus = 4, n_ranks = 3)
     d$taxonomy[1, 3] <- NA
     d$taxonomy[3, 2] <- NA
-    tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+    tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
     # Total abundance still preserved
     expect_equal(tree$summary, sum(d$arr))
     # All OTUs still present
@@ -136,7 +145,7 @@ test_that("empty strings in taxonomy are skipped without error", {
     d <- build_test_tree(n_otus = 3, n_ranks = 3)
     d$taxonomy[1, 2] <- ""
     d$taxonomy[2, 3] <- ""
-    tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+    tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
     expect_equal(tree$summary, sum(d$arr))
 })
 
@@ -146,7 +155,7 @@ test_that("all node names are unique after finalization", {
     d <- build_test_tree(n_otus = 4, n_ranks = 3)
     # Force duplicate: two phyla both have a class called "Bacilli"
     d$taxonomy[, 3] <- c("Bacilli", "Bacilli", "Bacilli", "Bacilli")
-    tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+    tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
     all_names <- get_names(tree)
     expect_equal(length(all_names), length(unique(all_names)))
 })
@@ -154,7 +163,7 @@ test_that("all node names are unique after finalization", {
 test_that("display_name preserves original name for duplicates", {
     d <- build_test_tree(n_otus = 4, n_ranks = 3)
     d$taxonomy[, 3] <- c("Bacilli", "Bacilli", "Bacilli", "Bacilli")
-    tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+    tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
 
     get_display_names <- function(node) {
         nms <- node$display_name
@@ -175,14 +184,14 @@ test_that("single OTU produces a valid tree", {
                  dimnames = list("S1", "OTU1", c("T1", "T2")))
     taxonomy <- matrix("Bacteria", nrow = 1, ncol = 1,
                        dimnames = list("OTU1", "Kingdom"))
-    tree <- phylotime:::phylotime_tree_data(taxonomy, arr)
+    tree <- phylotime:::phylotime_tree_data(taxonomy, as_records(arr))
     expect_equal(tree$name, "Bacteria")
     expect_equal(tree$summary, sum(arr))
 })
 
 test_that("many taxonomy ranks produce a deep tree without error", {
     d <- build_test_tree(n_otus = 4, n_ranks = 5)
-    tree <- phylotime:::phylotime_tree_data(d$taxonomy, d$arr)
+    tree <- phylotime:::phylotime_tree_data(d$taxonomy, as_records(d$arr))
     expect_equal(tree$summary, sum(d$arr))
     expect_true(length(get_leaves(tree)) > 0)
 })
@@ -204,7 +213,7 @@ test_that("phylo_to_tree_data produces valid tree with correct summary", {
         dimnames = list(c("S1", "S2"), phylo_tree$tip.label, paste0("T", 1:3))
     )
 
-    tree <- phylotime:::phylo_to_tree_data(phylo_tree, arr)
+    tree <- phylotime:::phylo_to_tree_data(phylo_tree, as_records(arr))
     expect_equal(tree$summary, sum(arr))
     expect_true(!is.null(tree$children))
 })
@@ -223,7 +232,7 @@ test_that("phylo_to_tree_data leaves match tip labels", {
         dimnames = list(paste0("S", 1:3), phylo_tree$tip.label, c("T1", "T2"))
     )
 
-    tree <- phylotime:::phylo_to_tree_data(phylo_tree, arr)
+    tree <- phylotime:::phylo_to_tree_data(phylo_tree, as_records(arr))
     leaves <- get_leaves(tree)
     leaf_names <- sapply(leaves, `[[`, "name")
     expect_true(all(phylo_tree$tip.label %in% leaf_names))
@@ -243,7 +252,7 @@ test_that("phylo_to_tree_data internal node values equal sum of children", {
         dimnames = list(c("S1", "S2"), phylo_tree$tip.label, c("T1", "T2"))
     )
 
-    tree <- phylotime:::phylo_to_tree_data(phylo_tree, arr)
+    tree <- phylotime:::phylo_to_tree_data(phylo_tree, as_records(arr))
 
     check_node <- function(node) {
         if (is.null(node$children)) return(TRUE)
@@ -268,7 +277,7 @@ test_that("phylo_to_tree_data generates node labels when missing", {
         dimnames = list(c("S1", "S2"), phylo_tree$tip.label, c("T1", "T2"))
     )
 
-    tree <- phylotime:::phylo_to_tree_data(phylo_tree, arr)
+    tree <- phylotime:::phylo_to_tree_data(phylo_tree, as_records(arr))
     expect_equal(tree$summary, sum(arr))
     # Root should have an auto-generated name
     expect_true(grepl("^node", tree$name))
@@ -285,7 +294,7 @@ test_that("phylotime works with phylo input end-to-end", {
     x <- matrix(rpois(24, 10), nrow = 4, ncol = 6,
                 dimnames = list(NULL, phylo_tree$tip.label))
     subject_id <- c("S1", "S2", "S1", "S2")
-    timepoint <- c("T1", "T1", "T2", "T2")
+    timepoint <- c(1, 1, 2, 2)
 
     w <- phylotime(x, phylo_tree, subject_id, timepoint)
     expect_s3_class(w, "phylotime")

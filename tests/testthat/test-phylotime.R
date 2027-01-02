@@ -4,7 +4,7 @@ random_inputs <- function(n_subjects = 2, n_otus = 6, n_times = 2,
     set.seed(seed)
     n_rows <- n_subjects * n_times
     subjects <- paste0("S", seq_len(n_subjects))
-    time_labels <- paste0("T", seq_len(n_times))
+    times <- seq_len(n_times)
     otu_names <- paste0("OTU", seq_len(n_otus))
 
     x <- matrix(
@@ -19,7 +19,7 @@ random_inputs <- function(n_subjects = 2, n_otus = 6, n_times = 2,
         dimnames = list(otu_names, c("Kingdom", "Phylum"))
     )
     subject_id <- rep(subjects, n_times)
-    timepoint <- rep(time_labels, each = n_subjects)
+    timepoint <- rep(times, each = n_subjects)
 
     if (n_groups > 1) {
         group_labels <- paste0("G", seq_len(n_groups))
@@ -88,7 +88,8 @@ test_that("phylotime creates a widget with all expected payload fields", {
     d <- random_inputs(n_subjects = 3, n_otus = 8, n_times = 3)
     w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint, group = d$group)
     expect_s3_class(w, "phylotime")
-    expect_true(all(c("tree_data", "pca_data", "subjects", "time_labels",
+    expect_true(all(c("tree_data", "pca_data", "samples", "subjects",
+                      "time_range", "time_breaks",
                       "groups", "palette", "color_mode", "opts") %in% names(w$x)))
 })
 
@@ -102,11 +103,11 @@ test_that("phylotime works without group for any size", {
     }
 })
 
-test_that("subjects and time_labels are derived from input", {
+test_that("subjects and time range are derived from input", {
     d <- random_inputs(n_subjects = 4, n_otus = 5, n_times = 3)
     w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint)
-    expect_equal(w$x$subjects, paste0("S", 1:4))
-    expect_equal(w$x$time_labels, paste0("T", 1:3))
+    expect_equal(as.vector(w$x$subjects), paste0("S", 1:4))
+    expect_equal(w$x$time_range, c(1, 3))
 })
 
 test_that("groups split subjects correctly", {
@@ -180,4 +181,78 @@ test_that("pca_data in payload has valid structure", {
     expect_equal(nrow(pca$points), 3 * 4)  # n_subjects * n_times
     expect_true(all(c("sample_id", "x", "y", "subject", "timepoint", "group")
                     %in% names(pca$points)))
+})
+
+# ── Numeric, unaligned time ──
+
+test_that("text timepoints point to the adapter", {
+    d <- random_inputs()
+    expect_error(phylotime(d$x, d$taxonomy, d$subject_id,
+                           paste0("T", d$timepoint)), "time_from_labels")
+})
+
+test_that("tree values follow the PCA point order", {
+    d <- random_inputs(n_subjects = 3, n_times = 3)
+    keep <- -c(2, 7)
+    w <- phylotime(d$x[keep, ], d$taxonomy, d$subject_id[keep],
+                   d$timepoint[keep])
+    expect_equal(nrow(w$x$pca_data$points), 7)
+    expect_length(w$x$tree_data$value, 7)
+    expect_equal(as.vector(w$x$samples$time), w$x$pca_data$points$timepoint)
+})
+
+test_that("time_breaks are sent as values and labels", {
+    d <- random_inputs()
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint,
+                   time_breaks = c(Pre = 1, Post = 2))
+    expect_equal(as.vector(w$x$time_breaks$value), c(1, 2))
+    expect_equal(as.vector(w$x$time_breaks$label), c("Pre", "Post"))
+})
+
+test_that("complete aligned data matches the previous results", {
+    old <- readRDS(test_path("fixtures", "aligned.rds"))
+    w <- phylotime(old$x, old$taxonomy, old$subject_id, old$timepoint)
+    p <- w$x$pca_data$points
+    p <- p[order(p$subject, p$timepoint), ]
+    expect_equal(w$x$tree_data$value, old$value)
+    expect_equal(abs(p$x), abs(old$points$x))
+    expect_equal(abs(p$y), abs(old$points$y))
+})
+
+# ── Groups that change over time ──
+
+test_that("PCA points take their own sample's group", {
+    d <- random_inputs(n_subjects = 2, n_times = 3, n_groups = 1)
+    phase <- c("pre", "pre", "during", "pre", "after", "during")
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint, group = phase)
+    p <- w$x$pca_data$points
+    expect_equal(p$group[p$subject == "S1"], c("pre", "during", "after"))
+    expect_equal(p$group[p$subject == "S2"], c("pre", "pre", "during"))
+    # No fixed cohorts, so nothing to list in the PCA title
+    expect_length(w$x$groups, 0)
+    expect_named(w$x$groups, character(0))
+})
+
+test_that("fixed groups still split subjects into cohorts", {
+    d <- random_inputs(n_subjects = 4, n_times = 2)
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint,
+                   group = factor(d$group, levels = c("G2", "G1")))
+    expect_equal(names(w$x$groups), c("G2", "G1"))
+    expect_equal(w$x$groups$G1, c("S1", "S3"))
+})
+
+test_that("group_label flows into opts", {
+    d <- random_inputs()
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint)
+    expect_equal(w$x$opts$group_label, "Group")
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint,
+                   group = d$group, group_label = "Phase")
+    expect_equal(w$x$opts$group_label, "Phase")
+})
+
+test_that("the widget gets each record's group for the time series", {
+    d <- random_inputs(n_subjects = 2, n_times = 2, n_groups = 1)
+    phase <- c("pre", "pre", "post", "pre")
+    w <- phylotime(d$x, d$taxonomy, d$subject_id, d$timepoint, group = phase)
+    expect_equal(as.vector(w$x$samples$group), w$x$pca_data$points$group)
 })

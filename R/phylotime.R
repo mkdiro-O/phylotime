@@ -52,10 +52,13 @@ check_inputs <- function(x, taxonomy, subject_id, timepoint, group) {
 #'       node names in the tree; if absent, defaults are generated.
 #'   }
 #' @param subject_id Character vector of subject IDs, one per row of \code{x}.
-#' @param timepoint Character vector of timepoint labels, one per row of
-#'   \code{x}.
-#' @param group Optional character vector of group labels, one per row of
-#'   \code{x}.
+#' @param timepoint Numeric vector of sampling times, one per row of
+#'   \code{x}. Subjects may be sampled at different times. Use
+#'   \code{\link{time_from_labels}} to convert labels such as \code{"Day4"}.
+#' @param group Optional vector of group labels, one per row of \code{x},
+#'   shown as point shapes in the PCA and time series. A subject's group may
+#'   change over time,
+#'   such as a treatment phase.
 #' @param color Color mode for linking the PCA and timesearcher.
 #'   \code{NULL} (default) uses the original gray-line behavior.
 #'   \code{"scatter brush"} assigns a distinct color to each PCA brush box and
@@ -69,17 +72,15 @@ check_inputs <- function(x, taxonomy, subject_id, timepoint, group) {
 #' @param tree_height Height of the tree panel in pixels. Defaults to 200.
 #' @param time_label Label for the time axis in the PCA legend. Defaults to
 #'   \code{"Time"}.
+#' @param time_breaks Optional named numeric vector. The names are shown
+#'   instead of numbers at these times on the time axis and color bar.
+#' @param group_label Heading for the groups in the PCA legend. Defaults to
+#'   \code{"Group"}.
 #' @param element_id Optional HTML element ID.
 #' @details
-#' Samples that share a subject and timepoint are averaged. Timepoints are
-#' shown in the order they first appear in \code{timepoint}, so sort the
-#' samples by time (or make sure the earliest timepoint comes first) before
-#' calling \code{phylotime()}.
-#'
-#' Every subject should be sampled at every timepoint. Missing
-#' subject-timepoint combinations are filled with zeros, so they appear as
-#' drops to zero in the time series and as extra points in the PCA. Remove
-#' such subjects or timepoints beforehand.
+#' Samples that share a subject and time are averaged. Only measured samples
+#' are shown: each subject's line joins its own sampling times, and the PCA has
+#' one point per subject and time.
 #'
 #' \code{x} is used as given. Because sequencing depth usually varies between
 #' samples, convert counts to relative abundances (e.g.,
@@ -96,7 +97,7 @@ check_inputs <- function(x, taxonomy, subject_id, timepoint, group) {
 #'                    c("Kingdom", "Phylum")))
 #' phylotime(x, taxonomy,
 #'   subject_id = c("S1", "S1", "S2", "S2"),
-#'   timepoint = c("T1", "T2", "T1", "T2")
+#'   timepoint = c(0, 7, 0, 10)
 #' )
 #'
 #' # Using a phylo tree (requires ape)
@@ -105,7 +106,7 @@ check_inputs <- function(x, taxonomy, subject_id, timepoint, group) {
 #' x <- matrix(rpois(40, 5), nrow = 4, dimnames = list(NULL, tree$tip.label))
 #' phylotime(x, tree,
 #'   subject_id = c("S1", "S1", "S2", "S2"),
-#'   timepoint = c("T1", "T2", "T1", "T2")
+#'   timepoint = time_from_labels(c("Day0", "Day7", "Day0", "Day7"))
 #' )
 #' }
 #' @importFrom htmlwidgets createWidget sizingPolicy
@@ -123,6 +124,8 @@ phylotime <- function(
     tree_width = 350,
     tree_height = 200,
     time_label = "Time",
+    time_breaks = NULL,
+    group_label = "Group",
     element_id = NULL
 ) {
     if (is.null(palette)) {
@@ -136,32 +139,47 @@ phylotime <- function(
         color <- match.arg(color, c("scatter brush", "tree", "timepoint"))
     }
 
+    stopifnot(
+        "timepoint must be finite numbers; see time_from_labels()" =
+            is.numeric(timepoint) && all(is.finite(timepoint))
+    )
+    if (!is.null(time_breaks)) {
+        time_breaks <- list(
+            value = I(as.numeric(unname(time_breaks))),
+            label = I(names(time_breaks))
+        )
+    }
+
     checked <- check_inputs(x, taxonomy, subject_id, timepoint, group)
     x <- checked$x
     taxonomy <- checked$taxonomy
 
+    subject_id <- as.character(subject_id)
     subjects <- unique(subject_id)
-    time_labels <- unique(timepoint)
 
-    if (!is.null(group)) {
-        subj_group <- group[match(subjects, subject_id)]
-    } else {
-        subj_group <- rep("all", length(subjects))
-    }
-
-    arr <- build_array(x, subject_id, timepoint, subjects, time_labels)
+    if (is.null(group)) group <- rep("all", nrow(x))
+    samples <- build_samples(x, subject_id, timepoint, group)
 
     # Build tree from either a phylo object or a taxonomy matrix
     if (inherits(taxonomy, "phylo")) {
-        tree_json <- phylo_to_tree_data(taxonomy, arr)
+        tree_json <- phylo_to_tree_data(taxonomy, samples$mat)
     } else {
-        tree_json <- phylotime_tree_data(taxonomy, arr)
+        tree_json <- phylotime_tree_data(taxonomy, samples$mat)
     }
 
-    pca_result <- run_pca(arr)
-    pca_data <- build_pca_data(subjects, time_labels, subj_group, pca_result)
+    pca_result <- run_pca(samples$mat)
+    pca_data <- build_pca_data(samples, pca_result)
 
-    group_info <- split(subjects, subj_group)
+    # Subjects by cohort, used in the PCA title. Groups that change over time
+    # are not cohorts, so none are listed.
+    changes <- any(tapply(
+        samples$group, samples$subject, function(g) length(unique(g)) > 1
+    ))
+    group_info <- if (changes) {
+        structure(list(), names = character(0))
+    } else {
+        split(subjects, group[match(subjects, subject_id)])
+    }
 
     # Compute a default height that fits the layout:
     #   Left column: tree SVG + PCA SVG stacked vertically
@@ -180,15 +198,21 @@ phylotime <- function(
         x = list(
             tree_data = tree_json,
             pca_data = pca_data,
-            subjects = subjects,
-            time_labels = time_labels,
+            samples = list(
+                subject = I(samples$subject), time = I(samples$time),
+                group = I(samples$group)
+            ),
+            subjects = I(subjects),
+            time_range = range(samples$time),
+            time_breaks = time_breaks,
             groups = group_info,
             palette = palette,
             color_mode = color,
             opts = list(
                 tree_width = tree_width,
                 tree_height = tree_height,
-                time_label = time_label
+                time_label = time_label,
+                group_label = group_label
             )
         ),
         width = width,
